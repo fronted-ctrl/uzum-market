@@ -1,0 +1,62 @@
+{% extends 'base.html' %}
+
+{% block title %}Register Teacher NameWebsite{% endblock %}
+
+{% block content %}
+<!-- Xatoliklarni ko'rsatish -->
+{% if messages %}
+<div class="messages">
+    {% for message in messages %}
+    <div class="alert alert-{{ message.tags }}">
+        {{ message }}
+    </div>
+    {% endfor %}
+</div>
+{% endif %}
+
+<form action="" method="post" enctype="multipart/form-data">
+    {% csrf_token %}
+
+    <label>Ism:</label>
+    <input type="text" name="name" placeholder="Ismingizni kiriting"
+           value="{{ old_data.name|default:'' }}" required>
+
+    <label>Rasm:</label>
+    <input type="file" name="image" accept="image/*">
+
+    <label>Username:</label>
+    <input type="text" name="username" placeholder="Username kiriting"
+           value="{{ old_data.username|default:'' }}" required>
+
+    <label>Email:</label>
+    <input type="email" name="email" placeholder="Email kiriting"
+           value="{{ old_data.email|default:'' }}" required>
+
+    <label>Tillarni tanlang:</label>
+    <div class="checkbox-group">
+        {% for til in tillar %}
+        <label>
+            <input type="checkbox" name="language" value="{{ til.id }}"
+                   {% if til.id|stringformat:"s" in old_data.language %}checked{% endif %}>
+            {{ til.name }}
+        </label><br>
+        {% endfor %}
+    </div>
+
+    <label>Parol:</label>
+    <input type="password" name="password" placeholder="Parol kiriting" required>
+
+    <label>Skillarni tanlang:</label>
+    <div class="checkbox-group">
+        {% for s in skills %}
+        <label>
+            <input type="checkbox" name="skill" value="{{ s.id }}"
+                   {% if s.id|stringformat:"s" in old_data.skill %}checked{% endif %}>
+            {{ s.name }}
+        </label><br>
+        {% endfor %}
+    </div>
+
+    <button type="submit">Yuborish</button>
+</form>
+{% endblock %}

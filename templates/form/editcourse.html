@@ -1,0 +1,746 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}✎ EDIT_COURSE :: {{ course.name }} :: TERMINAL {% endblock %}
+
+{% block content %}
+<div class="cyber-edit-container">
+    <!-- SYSTEM STATUS BAR -->
+    <div class="sys-bar">
+        <div class="sys-host">TEACHER@EDITOR:~$</div>
+        <div class="sys-time" id="sysTime">--:--:--</div>
+        <div class="sys-status">
+            <span class="led-yellow"></span> EDIT_MODE::ACTIVE
+        </div>
+    </div>
+
+    <!-- MAIN EDIT TERMINAL -->
+    <div class="edit-terminal">
+        <div class="terminal-header">
+            <div class="terminal-dots">
+                <span class="dot red"></span>
+                <span class="dot yellow"></span>
+                <span class="dot green"></span>
+            </div>
+            <div class="terminal-title">
+                <span class="edit-icon">✎</span> COURSE_EDITOR::[{{ course.name|upper|truncatechars:25 }}]
+            </div>
+            <div class="terminal-command">$> vim /courses/{{ course.slug }}/config</div>
+        </div>
+
+        <div class="terminal-body">
+            <!-- MESSAGES -->
+            {% if messages %}
+            <div class="messages-terminal">
+                {% for message in messages %}
+                <div class="alert-message {% if message.tags == 'error' %}alert-error{% elif message.tags == 'success' %}alert-success{% else %}alert-info{% endif %}">
+                    <span class="alert-icon">
+                        {% if message.tags == 'error' %}⚠️{% elif message.tags == 'success' %}✅{% else %}ℹ️{% endif %}
+                    </span>
+                    <span class="alert-text">{{ message }}</span>
+                    <button class="alert-close" onclick="this.parentElement.remove()">✕</button>
+                </div>
+                {% endfor %}
+            </div>
+            {% endif %}
+
+            <!-- EDITOR INFO BAR -->
+            <div class="editor-info-bar">
+                <div class="info-item">
+                    <span class="info-label">👨‍🏫 TEACHER:</span>
+                    <span class="info-value neon-yellow">{{ teacher.name|default:teacher.username }}</span>
+                </div>
+                <div class="info-item">
+                    <span class="info-label">🆔 COURSE_ID:</span>
+                    <span class="info-value">#{{ course.id|stringformat:"08d" }}</span>
+                </div>
+                <div class="info-item">
+                    <span class="info-label">📅 CREATED:</span>
+                    <span class="info-value">{{ course.created_at|date:"Y-m-d"|default:"Unknown" }}</span>
+                </div>
+                <div class="info-item">
+                    <span class="info-label">🔗 SLUG:</span>
+                    <span class="info-value slug-display">{{ course.slug }}</span>
+                </div>
+            </div>
+
+            <!-- EDIT FORM -->
+            <form method="post" enctype="multipart/form-data" class="cyber-edit-form" id="editCourseForm">
+                {% csrf_token %}
+
+                <!-- BASIC INFO SECTION -->
+                <div class="form-section">
+                    <div class="section-header">
+                        <span class="section-icon">📋</span>
+                        <span class="section-title">BASIC_INFO</span>
+                        <span class="section-cmd">$> --edit</span>
+                    </div>
+
+                    <div class="input-group">
+                        <label class="input-label">
+                            <span class="label-prompt">$> COURSE.NAME</span>
+                            <span class="label-required">[REQUIRED]</span>
+                        </label>
+                        <input type="text"
+                               name="name"
+                               value="{{ course.name }}"
+                               placeholder="Course name"
+                               class="cyber-input"
+                               required>
+                        <div class="input-hint">
+                            <span class="hint-icon">💡</span>
+                            <span>Current: <strong>{{ course.name }}</strong></span>
+                        </div>
+                    </div>
+
+                    <div class="input-group">
+                        <label class="input-label">
+                            <span class="label-prompt">$> COURSE.DESCRIPTION</span>
+                            <span class="label-optional">[OPTIONAL]</span>
+                        </label>
+                        <textarea name="description"
+                                  placeholder="Course description"
+                                  class="cyber-textarea"
+                                  rows="5">{{ course.description }}</textarea>
+                        <div class="input-hint">
+                            <span class="hint-icon">📝</span>
+                            <span>Length: {{ course.description|length }} characters</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- IMAGE SECTION -->
+                <div class="form-section">
+                    <div class="section-header">
+                        <span class="section-icon">🖼️</span>
+                        <span class="section-title">COURSE_IMAGE</span>
+                        <span class="section-cmd">$> --update media</span>
+                    </div>
+
+                    <div class="image-editor">
+                        <div class="current-image">
+                            <div class="image-frame">
+                                {% if course.image %}
+                                <img src="{{ course.image.url }}" alt="{{ course.name }}" id="currentPreview">
+                                <div class="image-badge">CURRENT</div>
+                                {% else %}
+                                <div class="no-image">
+                                    <span>📸</span>
+                                    <span>No image</span>
+                                </div>
+                                {% endif %}
+                            </div>
+                        </div>
+                        <div class="upload-area">
+                            <label class="cyber-upload-btn">
+                                <input type="file" name="image" accept="image/*" class="file-input" id="imageInput" onchange="previewImage(this)">
+                                <span>📤 CHANGE_IMAGE</span>
+                            </label>
+                            <div class="upload-hint">
+                                <span>ℹ️</span>
+                                <span>Leave empty to keep current image | Max: 5MB</span>
+                            </div>
+                            <div id="newPreviewArea" style="display: none;">
+                                <div class="new-image-preview">
+                                    <img id="newPreview">
+                                    <button type="button" class="remove-preview" onclick="cancelNewImage()">✕</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- CATEGORY SECTION -->
+                <div class="form-section">
+                    <div class="section-header">
+                        <span class="section-icon">🏷️</span>
+                        <span class="section-title">CATEGORY</span>
+                        <span class="section-cmd">$> --select</span>
+                    </div>
+
+                    <div class="input-group">
+                        <label class="input-label">
+                            <span class="label-prompt">$> COURSE.CATEGORY</span>
+                            <span class="label-required">[REQUIRED]</span>
+                        </label>
+                        <div class="select-wrapper">
+                            <select name="category" class="cyber-select" required>
+                                <option value="">-- SELECT CATEGORY --</option>
+                                {% for category in language_category %}
+                                <option value="{{ category.id }}"
+                                    {% if selected_category_id == category.id or category.id == course.category.id %}selected{% endif %}>
+                                    {{ category.name }}
+                                </option>
+                                {% endfor %}
+                            </select>
+                            <span class="select-arrow">▼</span>
+                        </div>
+                        <div class="input-hint">
+                            <span class="hint-icon">📌</span>
+                            <span>Current: <strong>{{ course.category.name|default:"Not selected" }}</strong></span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- EXTRA INFO -->
+                <div class="form-section">
+                    <div class="section-header">
+                        <span class="section-icon">ℹ️</span>
+                        <span class="section-title">SYSTEM_INFO</span>
+                        <span class="section-cmd">$> --readonly</span>
+                    </div>
+                    <div class="info-grid">
+                        <div class="info-card">
+                            <div class="info-icon">🕐</div>
+                            <div class="info-content">
+                                <div class="info-label">CREATED_AT</div>
+                                <div class="info-value">{{ course.created_at|date:"Y-m-d H:i"|default:"Unknown" }}</div>
+                            </div>
+                        </div>
+                        <div class="info-card">
+                            <div class="info-icon">🔄</div>
+                            <div class="info-content">
+                                <div class="info-label">LAST_UPDATED</div>
+                                <div class="info-value">{{ course.updated_at|date:"Y-m-d H:i"|default:"Never" }}</div>
+                            </div>
+                        </div>
+                        <div class="info-card">
+                            <div class="info-icon">👤</div>
+                            <div class="info-content">
+                                <div class="info-label">CREATED_BY</div>
+                                <div class="info-value">{{ teacher.name|default:teacher.username }}</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ACTION BUTTONS -->
+                <div class="action-buttons">
+                    <button type="submit" class="btn-save">
+                        <span>💾</span>
+                        <span>SAVE_CHANGES</span>
+                        <span>▶</span>
+                    </button>
+                    <button type="button" class="btn-preview" onclick="previewChanges()">
+                        <span>👁️</span>
+                        <span>PREVIEW</span>
+                    </button>
+                    <a href="{% url 'profile' %}" class="btn-cancel">
+                        <span>⨯</span>
+                        <span>CANCEL</span>
+                    </a>
+                </div>
+            </form>
+        </div>
+
+        <!-- FOOTER -->
+        <div class="terminal-footer">
+            <span>© COURSE_EDITOR_v1.0</span>
+            <span>•</span>
+            <span>🔒 SECURE_EDIT_MODE</span>
+            <span>•</span>
+            <span>⚡ CHANGES_SAVED_AUTOMATICALLY</span>
+        </div>
+    </div>
+</div>
+
+<!-- MODAL FOR PREVIEW -->
+<div id="previewModal" class="preview-modal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <span>COURSE_PREVIEW</span>
+            <span class="modal-close" onclick="closePreview()">&times;</span>
+        </div>
+        <div class="modal-body" id="previewContent">
+            <!-- Preview content will be inserted here -->
+        </div>
+    </div>
+</div>
+
+<style>
+    @import url('https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Orbitron:wght@400;700&display=swap');
+
+    * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+    }
+
+    body {
+        background: radial-gradient(ellipse at 50% 30%, #0a0a1a, #020208);
+        font-family: 'Share Tech Mono', monospace;
+        color: #c0e0ff;
+        min-height: 100vh;
+    }
+
+    .cyber-edit-container {
+        max-width: 1000px;
+        margin: 2rem auto;
+        padding: 1rem;
+    }
+
+    /* SYSTEM BAR */
+    .sys-bar {
+        background: #05050f;
+        border: 1px solid #ffaa00;
+        border-radius: 8px 8px 0 0;
+        padding: 0.8rem 1.5rem;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 1rem;
+        font-family: 'Orbitron', monospace;
+        font-size: 0.8rem;
+        box-shadow: 0 0 10px rgba(255,170,0,0.3);
+    }
+    .sys-host { color: #ffaa00; text-shadow: 0 0 3px #ffaa00; }
+    .sys-time { color: #ffaa00; letter-spacing: 2px; }
+    .led-yellow {
+        width: 10px;
+        height: 10px;
+        background: #ffaa00;
+        border-radius: 50%;
+        display: inline-block;
+        box-shadow: 0 0 5px #ffaa00;
+        animation: pulse 1.5s infinite;
+        margin-right: 6px;
+    }
+    @keyframes pulse {
+        0%,100% { opacity: 0.5; }
+        50% { opacity: 1; }
+    }
+
+    /* MAIN TERMINAL */
+    .edit-terminal {
+        background: rgba(5, 5, 20, 0.85);
+        backdrop-filter: blur(12px);
+        border: 1px solid rgba(255,170,0,0.6);
+        border-radius: 0 0 16px 16px;
+        overflow: hidden;
+    }
+    .terminal-header {
+        background: #080814;
+        padding: 0.8rem 1.2rem;
+        border-bottom: 1px solid #ffaa00;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 10px;
+    }
+    .terminal-dots { display: flex; gap: 8px; }
+    .dot { width: 12px; height: 12px; border-radius: 50%; }
+    .red { background: #ff5f56; }
+    .yellow { background: #ffbd2e; }
+    .green { background: #27c93f; }
+    .terminal-title {
+        font-family: 'Orbitron', monospace;
+        font-size: 0.85rem;
+        color: #ffaa00;
+    }
+    .terminal-command {
+        font-size: 0.7rem;
+        background: #00000060;
+        padding: 0.2rem 0.7rem;
+        border-radius: 6px;
+    }
+    .terminal-body { padding: 2rem; }
+
+    /* EDITOR INFO BAR */
+    .editor-info-bar {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 1rem;
+        padding: 0.8rem;
+        background: #0a0a1a60;
+        border: 1px solid #ffaa0040;
+        border-radius: 8px;
+        margin-bottom: 1.5rem;
+    }
+    .info-item {
+        display: flex;
+        gap: 8px;
+        font-size: 0.7rem;
+    }
+    .info-label { color: #88aaff; }
+    .info-value { color: #ffaa00; font-weight: bold; }
+    .neon-yellow { color: #ffaa00; text-shadow: 0 0 3px #ffaa00; }
+    .slug-display { font-family: monospace; }
+
+    /* FORM SECTIONS */
+    .form-section {
+        margin-bottom: 1.5rem;
+        padding: 1.2rem;
+        background: #05050f40;
+        border: 1px solid #ffaa0020;
+        border-radius: 12px;
+    }
+    .section-header {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        margin-bottom: 1rem;
+        border-bottom: 1px solid #ffaa00;
+        padding-bottom: 8px;
+    }
+    .section-icon { font-size: 1.2rem; }
+    .section-title {
+        font-family: 'Orbitron', monospace;
+        color: #ffaa00;
+        font-size: 0.9rem;
+    }
+    .section-cmd {
+        font-size: 0.65rem;
+        background: #00000080;
+        padding: 0.2rem 0.6rem;
+        border-radius: 4px;
+    }
+
+    /* INPUTS */
+    .input-group {
+        margin-bottom: 1rem;
+    }
+    .input-label {
+        display: flex;
+        gap: 12px;
+        margin-bottom: 6px;
+        font-size: 0.75rem;
+    }
+    .label-prompt {
+        font-family: 'Orbitron', monospace;
+        color: #ffaa00;
+    }
+    .label-required { color: #ff3366; font-size: 0.6rem; }
+    .label-optional { color: #88aaff; font-size: 0.6rem; }
+    .cyber-input, .cyber-textarea, .cyber-select {
+        width: 100%;
+        background: #0a0a1a;
+        border: 1px solid #ffaa0040;
+        border-radius: 8px;
+        padding: 10px 14px;
+        color: #ffaa00;
+        font-family: 'Share Tech Mono', monospace;
+        font-size: 0.9rem;
+    }
+    .cyber-input:focus, .cyber-textarea:focus, .cyber-select:focus {
+        outline: none;
+        border-color: #ffaa00;
+        box-shadow: 0 0 10px #ffaa0050;
+    }
+    .input-hint {
+        display: flex;
+        gap: 6px;
+        font-size: 0.65rem;
+        color: #88aaff;
+        margin-top: 6px;
+    }
+
+    /* SELECT WRAPPER */
+    .select-wrapper {
+        position: relative;
+    }
+    .select-arrow {
+        position: absolute;
+        right: 15px;
+        top: 50%;
+        transform: translateY(-50%);
+        color: #ffaa00;
+        pointer-events: none;
+    }
+
+    /* IMAGE EDITOR */
+    .image-editor {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 1.5rem;
+        align-items: flex-start;
+    }
+    .image-frame {
+        width: 150px;
+        height: 150px;
+        border: 2px solid #ffaa00;
+        border-radius: 12px;
+        overflow: hidden;
+        position: relative;
+    }
+    .image-frame img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+    .image-badge {
+        position: absolute;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        background: #ffaa00;
+        color: black;
+        font-size: 0.6rem;
+        text-align: center;
+        font-family: 'Orbitron', monospace;
+    }
+    .no-image {
+        width: 100%;
+        height: 100%;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        background: #0a0a1a;
+        color: #88aaff;
+    }
+    .cyber-upload-btn {
+        display: inline-block;
+        background: #0a0a2a;
+        border: 1px solid #ffaa00;
+        border-radius: 40px;
+        padding: 0.6rem 1.2rem;
+        cursor: pointer;
+        font-family: 'Orbitron', monospace;
+        font-size: 0.75rem;
+        color: #ffaa00;
+    }
+    .cyber-upload-btn:hover {
+        background: #ffaa00;
+        color: black;
+    }
+    .file-input { display: none; }
+    .new-image-preview {
+        position: relative;
+        margin-top: 1rem;
+    }
+    .new-image-preview img {
+        width: 150px;
+        height: 150px;
+        object-fit: cover;
+        border-radius: 8px;
+        border: 2px solid #00ff88;
+    }
+    .remove-preview {
+        position: absolute;
+        top: -10px;
+        right: -10px;
+        background: #ff3366;
+        color: white;
+        border: none;
+        border-radius: 50%;
+        width: 25px;
+        height: 25px;
+        cursor: pointer;
+    }
+
+    /* INFO GRID */
+    .info-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 1rem;
+    }
+    .info-card {
+        display: flex;
+        gap: 12px;
+        padding: 0.8rem;
+        background: #0a0a1a;
+        border-radius: 8px;
+        border: 1px solid #ffaa0040;
+    }
+    .info-icon { font-size: 1.5rem; }
+    .info-label { font-size: 0.6rem; color: #88aaff; }
+    .info-value { font-size: 0.8rem; color: #ffaa00; font-weight: bold; }
+
+    /* ACTION BUTTONS */
+    .action-buttons {
+        display: flex;
+        gap: 1rem;
+        justify-content: center;
+        margin-top: 1.5rem;
+        padding-top: 1rem;
+        border-top: 1px solid #ffaa0040;
+        flex-wrap: wrap;
+    }
+    .btn-save, .btn-preview, .btn-cancel {
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        padding: 0.7rem 1.5rem;
+        background: #0a0a2a;
+        border: 1px solid #ffaa00;
+        border-radius: 40px;
+        color: #ffaa00;
+        font-family: 'Orbitron', monospace;
+        font-size: 0.8rem;
+        cursor: pointer;
+        text-decoration: none;
+        transition: 0.2s;
+    }
+    .btn-save:hover {
+        background: #ffaa00;
+        color: black;
+        box-shadow: 0 0 20px #ffaa00;
+    }
+    .btn-preview {
+        border-color: #00f3ff;
+        color: #00f3ff;
+    }
+    .btn-preview:hover {
+        background: #00f3ff;
+        color: black;
+    }
+    .btn-cancel {
+        border-color: #ff3366;
+        color: #ff3366;
+    }
+    .btn-cancel:hover {
+        background: #ff3366;
+        color: black;
+    }
+
+    /* MESSAGES */
+    .messages-terminal { margin-bottom: 1rem; }
+    .alert-message {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 0.8rem;
+        margin-bottom: 0.8rem;
+        border-radius: 8px;
+        border-left: 4px solid;
+    }
+    .alert-error { background: #ff336620; border-left-color: #ff3366; }
+    .alert-success { background: #00ff8820; border-left-color: #00ff88; }
+    .alert-close {
+        margin-left: auto;
+        background: none;
+        border: none;
+        color: inherit;
+        cursor: pointer;
+    }
+
+    /* MODAL */
+    .preview-modal {
+        display: none;
+        position: fixed;
+        z-index: 10000;
+        left: 0;
+        top: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(0,0,0,0.95);
+        backdrop-filter: blur(10px);
+    }
+    .modal-content {
+        margin: 5% auto;
+        max-width: 600px;
+        background: #0a0a1a;
+        border: 2px solid #ffaa00;
+        border-radius: 16px;
+    }
+    .modal-header {
+        padding: 1rem;
+        border-bottom: 1px solid #ffaa00;
+        display: flex;
+        justify-content: space-between;
+        font-family: 'Orbitron', monospace;
+    }
+    .modal-body { padding: 1.5rem; }
+    .modal-close {
+        cursor: pointer;
+        font-size: 1.5rem;
+    }
+
+    .terminal-footer {
+        background: #030310;
+        padding: 0.8rem;
+        text-align: center;
+        font-size: 0.65rem;
+        border-top: 1px solid #ffaa0040;
+        display: flex;
+        justify-content: center;
+        gap: 1rem;
+        flex-wrap: wrap;
+    }
+
+    @media (max-width: 768px) {
+        .terminal-body { padding: 1rem; }
+        .image-editor { flex-direction: column; align-items: center; }
+        .action-buttons { flex-direction: column; align-items: stretch; }
+        .btn-save, .btn-preview, .btn-cancel { justify-content: center; }
+    }
+</style>
+
+<script>
+    function updateSysTime() {
+        const now = new Date();
+        document.getElementById('sysTime').innerText = now.toLocaleTimeString('en-GB');
+    }
+    setInterval(updateSysTime, 1000);
+    updateSysTime();
+
+    let newImageSelected = false;
+    let newImageData = null;
+
+    function previewImage(input) {
+        if (input.files && input.files[0]) {
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const previewArea = document.getElementById('newPreviewArea');
+                const newPreview = document.getElementById('newPreview');
+                newPreview.src = e.target.result;
+                previewArea.style.display = 'block';
+                newImageSelected = true;
+                newImageData = input.files[0];
+            }
+            reader.readAsDataURL(input.files[0]);
+        }
+    }
+
+    function cancelNewImage() {
+        document.getElementById('newPreviewArea').style.display = 'none';
+        document.getElementById('imageInput').value = '';
+        newImageSelected = false;
+        newImageData = null;
+    }
+
+    function previewChanges() {
+        const name = document.querySelector('input[name="name"]').value;
+        const description = document.querySelector('textarea[name="description"]').value;
+        const categorySelect = document.querySelector('select[name="category"]');
+        const categoryName = categorySelect.options[categorySelect.selectedIndex]?.text || 'Not selected';
+
+        const modal = document.getElementById('previewModal');
+        const previewContent = document.getElementById('previewContent');
+
+        previewContent.innerHTML = `
+            <div style="background: #05050f; padding: 1rem; border-radius: 12px;">
+                <div class="info-line"><strong>$> COURSE.NAME</strong> <span style="color: #ffaa00;">${name}</span></div>
+                <div class="info-line"><strong>$> COURSE.DESCRIPTION</strong> <span style="color: #88aaff;">${description || 'No description'}</span></div>
+                <div class="info-line"><strong>$> COURSE.CATEGORY</strong> <span style="color: #ffaa00;">${categoryName}</span></div>
+                <div class="info-line"><strong>$> NEW_IMAGE</strong> <span style="color: ${newImageSelected ? '#00ff88' : '#88aaff'}">${newImageSelected ? 'Selected' : 'Not changed'}</span></div>
+            </div>
+        `;
+
+        modal.style.display = 'block';
+    }
+
+    function closePreview() {
+        document.getElementById('previewModal').style.display = 'none';
+    }
+
+    window.onclick = function(event) {
+        const modal = document.getElementById('previewModal');
+        if (event.target == modal) {
+            modal.style.display = 'none';
+        }
+    }
+
+    // Auto dismiss messages
+    setTimeout(() => {
+        document.querySelectorAll('.alert-message').forEach(msg => {
+            setTimeout(() => {
+                msg.style.opacity = '0';
+                setTimeout(() => msg.remove(), 300);
+            }, 5000);
+        });
+    }, 1000);
+</script>
+{% endblock %}

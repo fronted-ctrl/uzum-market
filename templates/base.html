@@ -1,0 +1,433 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}UZUM MARKET :: TERMINAL{% endblock %}</title>
+
+    <!-- Favicon -->
+    <link rel="icon" type="image/x-icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🛒</text></svg>">
+
+    <style>
+        /* GLOBAL CYBER STYLES */
+        @import url('https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Orbitron:wght@400;700;900&display=swap');
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: radial-gradient(ellipse at 20% 30%, #0a0a1a, #020208);
+            font-family: 'Share Tech Mono', monospace;
+            color: #c0e0ff;
+            min-height: 100vh;
+            position: relative;
+        }
+
+        /* SCANLINE EFFECT */
+        body::before {
+            content: "";
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: repeating-linear-gradient(
+                0deg,
+                rgba(0, 255, 255, 0.03) 0px,
+                rgba(0, 255, 255, 0.03) 2px,
+                transparent 2px,
+                transparent 6px
+            );
+            pointer-events: none;
+            z-index: 9999;
+        }
+
+        /* CRT FLICKER */
+        @keyframes flicker {
+            0% { opacity: 0.97; }
+            5% { opacity: 1; }
+            10% { opacity: 0.95; }
+            15% { opacity: 1; }
+            100% { opacity: 1; }
+        }
+        body {
+            animation: flicker 0.15s infinite;
+        }
+
+        /* HEADER - CYBER TERMINAL */
+        .cyber-header {
+            background: #05050f;
+            border-bottom: 2px solid #00f3ff;
+            box-shadow: 0 0 20px rgba(0, 243, 255, 0.3);
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            backdrop-filter: blur(10px);
+        }
+
+        .header-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 1rem 2rem;
+        }
+
+        .logo-area {
+            display: flex;
+            align-items: baseline;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 1rem;
+            margin-bottom: 1rem;
+            padding-bottom: 0.8rem;
+            border-bottom: 1px dashed #00f3ff40;
+        }
+
+        .logo {
+            text-decoration: none;
+            display: inline-flex;
+            align-items: baseline;
+            gap: 8px;
+        }
+
+        .logo-text {
+            font-family: 'Orbitron', monospace;
+            font-size: 1.8rem;
+            font-weight: 900;
+            background: linear-gradient(135deg, #00f3ff, #ff00e6, #00ff88);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            text-shadow: 0 0 10px rgba(0, 243, 255, 0.5);
+            letter-spacing: 2px;
+        }
+
+        .logo-badge {
+            font-size: 0.6rem;
+            background: #ff3366;
+            color: white;
+            padding: 0.2rem 0.5rem;
+            border-radius: 20px;
+            font-family: 'Orbitron', monospace;
+            animation: pulseRed 1.5s infinite;
+        }
+
+        @keyframes pulseRed {
+            0%,100% { opacity: 0.7; }
+            50% { opacity: 1; box-shadow: 0 0 5px #ff3366; }
+        }
+
+        .sys-info {
+            display: flex;
+            gap: 1rem;
+            font-size: 0.7rem;
+            color: #00ff88;
+            font-family: 'Orbitron', monospace;
+        }
+
+        .sys-info span {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .led-online {
+            width: 8px;
+            height: 8px;
+            background: #00ff88;
+            border-radius: 50%;
+            animation: pulseGreen 1s infinite;
+        }
+
+        @keyframes pulseGreen {
+            0%,100% { opacity: 0.5; }
+            50% { opacity: 1; }
+        }
+
+        /* BUTTON MATRIX */
+        .button-matrix {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            justify-content: center;
+            padding: 0.5rem 0;
+        }
+
+        .cyber-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 0.5rem 1.2rem;
+            background: #0a0a2a;
+            border: 1px solid #00f3ff;
+            border-radius: 40px;
+            color: #00f3ff;
+            text-decoration: none;
+            font-family: 'Orbitron', monospace;
+            font-size: 0.7rem;
+            font-weight: 600;
+            transition: 0.2s;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .cyber-btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(0, 243, 255, 0.3), transparent);
+            transition: 0.5s;
+        }
+
+        .cyber-btn:hover::before {
+            left: 100%;
+        }
+
+        .cyber-btn:hover {
+            background: #00f3ff;
+            color: black;
+            box-shadow: 0 0 15px #00f3ff;
+            transform: translateY(-2px);
+        }
+
+        .teacher-btn {
+            border-color: #ff00e6;
+            color: #ff00e6;
+        }
+        .teacher-btn:hover {
+            background: #ff00e6;
+            color: black;
+            box-shadow: 0 0 15px #ff00e6;
+        }
+
+        .user-btn {
+            border-color: #00ff88;
+            color: #00ff88;
+        }
+        .user-btn:hover {
+            background: #00ff88;
+            color: black;
+            box-shadow: 0 0 15px #00ff88;
+        }
+
+        .accent {
+            border-color: #ffaa00;
+            color: #ffaa00;
+        }
+        .accent:hover {
+            background: #ffaa00;
+            color: black;
+        }
+
+        .danger {
+            border-color: #ff3366;
+            color: #ff3366;
+        }
+        .danger:hover {
+            background: #ff3366;
+            color: black;
+        }
+
+        .btn-glitch {
+            font-size: 0.6rem;
+            opacity: 0.7;
+            margin-left: 4px;
+        }
+
+        /* MAIN CONTENT */
+        .main-content {
+            max-width: 1400px;
+            margin: 2rem auto;
+            padding: 0 1.5rem;
+            min-height: calc(100vh - 200px);
+        }
+
+        /* FOOTER - CYBER TERMINAL */
+        .cyber-footer {
+            background: #03030f;
+            border-top: 1px solid #00f3ff40;
+            margin-top: 3rem;
+            padding: 1.5rem;
+            text-align: center;
+        }
+
+        .footer-container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .footer-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 1rem;
+            font-size: 0.7rem;
+            color: #6688aa;
+        }
+
+        .footer-links {
+            display: flex;
+            gap: 1.5rem;
+            flex-wrap: wrap;
+        }
+
+        .footer-links a {
+            color: #6688aa;
+            text-decoration: none;
+            transition: 0.2s;
+        }
+
+        .footer-links a:hover {
+            color: #00f3ff;
+            text-shadow: 0 0 5px cyan;
+        }
+
+        .footer-cmd {
+            font-family: monospace;
+            color: #00ff88;
+        }
+
+        /* SCROLLBAR */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #05050f;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #00f3ff;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #ff00e6;
+        }
+
+        /* RESPONSIVE */
+        @media (max-width: 768px) {
+            .header-container { padding: 1rem; }
+            .logo-text { font-size: 1.2rem; }
+            .button-matrix { gap: 6px; }
+            .cyber-btn { padding: 0.3rem 0.8rem; font-size: 0.6rem; }
+            .main-content { padding: 0 1rem; }
+            .footer-content { flex-direction: column; text-align: center; }
+        }
+        a{
+        text-decoration:none;
+        }
+    </style>
+
+    {% block extra_css %}{% endblock %}
+</head>
+<body>
+    <header class="cyber-header">
+        <div class="header-container">
+            <div class="logo-area">
+                <a href="{% url 'home' %}" class="logo">
+                    <span class="logo-text">UZUM_MARKET</span>
+                    <span class="logo-badge">v2.0</span>
+                </a>
+                <div class="sys-info">
+                    <span><i class="led-online"></i> SYSTEM_ONLINE</span>
+                    <span>📡 LIVE</span>
+                    <span id="headerClock">--:--:--</span>
+                </div>
+            </div>
+
+            <div class="button-matrix">
+                {% if role == "teacher" %}
+                <a href="{% url 'profile' %}" class="cyber-btn teacher-btn">
+                    <span>👨‍🏫</span> TEACHER PROFILE
+                    <span class="btn-glitch">[ACCESS GRANTED]</span>
+                </a>
+                {% endif %}
+
+                {% if role == "user" %}
+                <a href="{% url 'profile' %}" class="cyber-btn user-btn">
+                    <span>👩‍💻</span> USER PROFILE
+                    <span class="btn-glitch">[ACCESS GRANTED]</span>
+                </a>
+                {% endif %}
+
+                <a href="/teacher/login/" class="cyber-btn">
+                    <span>📚</span> TEACHER LOGIN
+                </a>
+                <a href="/user/login/" class="cyber-btn">
+                    <span>👤</span> USER LOGIN
+                </a>
+                <a href="/RegisterTeacher/" class="cyber-btn">
+                    <span>📝</span> REG TEACHER
+                </a>
+                <a href="/RegisterUser/" class="cyber-btn">
+                    <span>✍️</span> REG USER
+                </a>
+                <a href="/product_list/" class="cyber-btn accent">
+                    <span>🚀</span> ENTER
+                </a>
+                <a href="/logout/" class="cyber-btn danger">
+                    <span>⛔</span> LOGOUT
+                </a>
+            </div>
+        </div>
+    </header>
+
+    <main class="main-content">
+        {% block content %}
+        <!-- Child templates content goes here -->
+        {% endblock %}
+    </main>
+
+    <footer class="cyber-footer">
+        <div class="footer-container">
+            <div class="footer-content">
+                <div class="footer-copyright">
+                    <span>© 2026 UZUM MARKET</span>
+                    <span style="margin-left: 10px;">🔐 ENCRYPTED_CONNECTION</span>
+                </div>
+                <div class="footer-links">
+                    <a href="#">[ABOUT]</a>
+                    <a href="#">[TERMS]</a>
+                    <a href="#">[PRIVACY]</a>
+                    <a href="#">[SUPPORT]</a>
+                </div>
+                <div class="footer-cmd">
+                    <span>$> uptime: 99.9% </span>
+                    <span>| secure: AES256</span>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // Real-time clock for header
+        function updateHeaderClock() {
+            const now = new Date();
+            const timeString = now.toLocaleTimeString('en-GB');
+            const clockElement = document.getElementById('headerClock');
+            if (clockElement) {
+                clockElement.textContent = timeString;
+            }
+        }
+        setInterval(updateHeaderClock, 1000);
+        updateHeaderClock();
+
+        // Console welcome message (cyber style)
+        console.log("%c🔥 UZUM MARKET TERMINAL v2.0 🔥", "color: #00f3ff; font-size: 16px; font-family: monospace;");
+        console.log("%c$> System initialized. Welcome back, operator.", "color: #00ff88; font-size: 12px;");
+        console.log("%c$> Role: {{ role|default:'guest' }}", "color: #ff00e6; font-size: 12px;");
+
+        // Detect if user is online
+        window.addEventListener('load', function() {
+            console.log("%c✅ DOM fully loaded and parsed", "color: #00ff88;");
+        });
+    </script>
+
+    {% block extra_js %}{% endblock %}
+</body>
+</html>

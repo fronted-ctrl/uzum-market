@@ -1,0 +1,850 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}🎓 {{ lesson.name }} :: LESSON_TERMINAL {% endblock %}
+
+{% block content %}
+<div class="cyber-lesson-container">
+    <!-- SYSTEM STATUS BAR -->
+    <div class="sys-bar">
+        <div class="sys-host">LESSON@VIEWER:~$</div>
+        <div class="sys-time" id="sysTime">--:--:--</div>
+        <div class="sys-status">
+            <span class="led-cyan"></span> LESSON_MODE::DETAIL
+        </div>
+    </div>
+
+    <!-- MAIN LESSON TERMINAL -->
+    <div class="lesson-terminal">
+        <div class="terminal-header">
+            <div class="terminal-dots">
+                <span class="dot red"></span>
+                <span class="dot yellow"></span>
+                <span class="dot green"></span>
+            </div>
+            <div class="terminal-title">
+                <span class="lesson-detail-icon">🎥</span> LESSON_DETAIL::[{{ lesson.name|upper|truncatechars:30 }}]
+            </div>
+            <div class="terminal-command">$> cat /lessons/{{ lesson.slug|default:lesson.id }}/README.md</div>
+        </div>
+
+        <div class="terminal-body">
+            {% if lesson.published %}
+            <!-- LESSON HEADER SECTION -->
+            <div class="lesson-header-detail">
+                <div class="lesson-info-detail">
+                    <div class="info-terminal-detail">
+                        <div class="info-line-detail">
+                            <span class="prompt">$> LESSON.NAME</span>
+                            <span class="value neon-cyan">{{ lesson.name }}</span>
+                        </div>
+                        <div class="info-line-detail">
+                            <span class="prompt">$> LESSON.TEACHER</span>
+                            <span class="value neon-purple">{{ lesson.teacher.name|default:lesson.teacher }}</span>
+                        </div>
+                        <div class="info-line-detail">
+                            <span class="prompt">$> LESSON.STATUS</span>
+                            <span class="value active-status">
+                                <span class="pulse-dot"></span>
+                                PUBLISHED
+                            </span>
+                        </div>
+                        <div class="info-line-detail">
+                            <span class="prompt">$> LESSON.DESCRIPTION</span>
+                            <span class="value desc-text">{{ lesson.description|linebreaks }}</span>
+                        </div>
+                        <div class="info-line-detail">
+                            <span class="prompt">$> LESSON.ID</span>
+                            <span class="value hash-value">#{{ lesson.id|stringformat:"08d" }}</span>
+                        </div>
+                        <div class="info-line-detail">
+                            <span class="prompt">$> LESSON.VIEWS</span>
+                            <span class="value hash-value">{{ lesson.views }}</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- VIDEO SECTION -->
+            <div class="video-section">
+                <div class="section-header-detail">
+                    <span class="section-icon">🎬</span>
+                    <span class="section-title">LESSON.VIDEO</span>
+                    <span class="section-cmd">$> --play --format=mp4</span>
+                </div>
+                <div class="video-container">
+                    <video class="cyber-video" controls poster="{% if lesson.image1.url %}{{ lesson.image1.url }}{% endif %}">
+                        <source src="{{ lesson.video.url }}" type="video/mp4">
+                        Your browser does not support the video tag.
+                    </video>
+                    <div class="video-controls-overlay">
+                        <div class="video-badge">🎥 STREAMING_NOW</div>
+                        <div class="video-quality">HD 1080p</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- IMAGES GALLERY SECTION -->
+            <div class="gallery-section">
+                <div class="section-header-detail">
+                    <span class="section-icon">🖼️</span>
+                    <span class="section-title">LESSON.GALLERY</span>
+                    <span class="section-cmd">$> --images --grid=5</span>
+                    <span class="section-count">[5]</span>
+                </div>
+                <div class="gallery-grid">
+                    {% if lesson.image1 %}
+                    <div class="gallery-item" onclick="openImageModal('{{ lesson.image1.url }}')">
+                        <img src="{{ lesson.image1.url }}" alt="Lesson image 1">
+                        <div class="gallery-overlay">
+                            <span class="zoom-icon">🔍</span>
+                        </div>
+                    </div>
+                    {% endif %}
+                    {% if lesson.image2 %}
+                    <div class="gallery-item" onclick="openImageModal('{{ lesson.image2.url }}')">
+                        <img src="{{ lesson.image2.url }}" alt="Lesson image 2">
+                        <div class="gallery-overlay">
+                            <span class="zoom-icon">🔍</span>
+                        </div>
+                    </div>
+                    {% endif %}
+                    {% if lesson.image3 %}
+                    <div class="gallery-item" onclick="openImageModal('{{ lesson.image3.url }}')">
+                        <img src="{{ lesson.image3.url }}" alt="Lesson image 3">
+                        <div class="gallery-overlay">
+                            <span class="zoom-icon">🔍</span>
+                        </div>
+                    </div>
+                    {% endif %}
+                    {% if lesson.image4 %}
+                    <div class="gallery-item" onclick="openImageModal('{{ lesson.image4.url }}')">
+                        <img src="{{ lesson.image4.url }}" alt="Lesson image 4">
+                        <div class="gallery-overlay">
+                            <span class="zoom-icon">🔍</span>
+                        </div>
+                    </div>
+                    {% endif %}
+                    {% if lesson.image5 %}
+                    <div class="gallery-item" onclick="openImageModal('{{ lesson.image5.url }}')">
+                        <img src="{{ lesson.image5.url }}" alt="Lesson image 5">
+                        <div class="gallery-overlay">
+                            <span class="zoom-icon">🔍</span>
+                        </div>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- LESSON STATISTICS -->
+            <div class="lesson-stats">
+                <div class="stats-header-detail">
+                    <span class="stats-icon">📊</span>
+                    <span class="stats-title">LESSON.ANALYTICS</span>
+                </div>
+                <div class="stats-grid-detail">
+                    <div class="stat-card-detail">
+                        <div class="stat-value" id="viewCount">Loading...</div>
+                        <div class="stat-label">Total Views</div>
+                    </div>
+                    <div class="stat-card-detail">
+                        <div class="stat-value" id="duration">Loading...</div>
+                        <div class="stat-label">Duration</div>
+                    </div>
+                    <div class="stat-card-detail">
+                        <div class="stat-value" id="completion">{{ lesson.created_at }}</div>
+                        <div class="stat-label"> Create at</div>
+                    </div>
+                    <div class="stat-card-detail">
+                        <div class="stat-value" id="rating">Loading...</div>
+                        <div class="stat-label">Rating</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ACTION BUTTONS -->
+            <div class="action-section">
+                <div class="action-buttons-detail">
+
+                    <!-- lesson.html faylining 169-qatorini shunday o'zgartiring -->
+{% if lesson.tests.all %}
+    {% for test in lesson.tests.all %}
+        <a href="{% url 'test_detail' slug=test.slug %}">
+            <button class="cyber-complete-btn">
+                <span class="btn-icon">✓</span>
+                <span class="btn-text">TESTNI_TOPSHIRISH.exe</span>
+                <span class="btn-arrow">▶</span>
+            </button>
+        </a>
+    {% endfor %}
+{% else %}
+    <button class="cyber-complete-btn" disabled>
+        <span class="btn-icon">✗</span>
+        <span class="btn-text">TEST_MAVJUD_EMAS</span>
+        <span class="btn-arrow">▶</span>
+    </button>
+{% endif %}
+
+                    <button class="cyber-note-btn" onclick="takeNotes()">
+                        <span class="btn-icon">📝</span>
+                        <span class="btn-text">TAKE_NOTES</span>
+                    </button>
+                    <button class="cyber-share-btn" onclick="shareLesson()">
+                        <span class="btn-icon">🔗</span>
+                        <span class="btn-text">SHARE_LESSON</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- QUICK NAVIGATION -->
+            <div class="nav-terminal-detail">
+                <div class="nav-title">QUICK_ACCESS::LESSON_HUB</div>
+                <div class="nav-buttons-detail">
+                    <a href="{% url 'home' %}" class="nav-cyber-btn-detail">
+                        <span class="btn-icon">⌂</span>
+                        <span class="btn-text">RETURN_HOME</span>
+                    </a>
+                    <a href="javascript:history.back()" class="nav-cyber-btn-detail">
+                        <span class="btn-icon">◀</span>
+                        <span class="btn-text">GO_BACK</span>
+                    </a>
+                    {% if lesson.course %}
+                    <a href="{% url 'Courseview' slug=lesson.course.slug %}" class="nav-cyber-btn-detail">
+                        <span class="btn-icon">🎓</span>
+                        <span class="btn-text">BACK_TO_COURSE</span>
+                    </a>
+                    {% endif %}
+                </div>
+            </div>
+
+            {% else %}
+            <!-- NOT PUBLISHED STATE -->
+            <div class="empty-terminal-state lesson-locked">
+                <div class="error-code">ACCESS_DENIED_403</div>
+                <div class="error-icon">🔒🚫</div>
+                <div class="error-msg">Hali ruxsat berilmadi</div>
+                <div class="error-solution">$> sudo chmod +x /lessons/{{ lesson.id }}</div>
+                <div class="error-hint">[This lesson is not yet published by the instructor]</div>
+                <div class="error-hint">⏳ Please check back later or contact support</div>
+            </div>
+            {% endif %}
+        </div>
+
+        <!-- FOOTER -->
+        <div class="terminal-footer-detail">
+            <span>© LESSON_VIEWER_v1.0</span>
+            <span>•</span>
+            <span>🎥 POWERED_BY_UZUM_MARKET</span>
+            <span>•</span>
+            <span>🔒 SECURE_STREAMING</span>
+        </div>
+    </div>
+</div>
+
+<!-- IMAGE MODAL FOR GALLERY -->
+<div id="imageModal" class="image-modal">
+    <span class="modal-close" onclick="closeImageModal()">&times;</span>
+    <img class="modal-content" id="modalImage">
+    <div class="modal-caption" id="modalCaption"></div>
+</div>
+
+<!-- MAXIMAL CYBER LESSON STYLE -->
+<style>
+    @import url('https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Orbitron:wght@400;700;900&display=swap');
+
+    * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+    }
+
+    body {
+        background: radial-gradient(ellipse at 50% 30%, #0a0a1a, #020208);
+        font-family: 'Share Tech Mono', monospace;
+        color: #c0e0ff;
+        min-height: 100vh;
+    }
+
+    .cyber-lesson-container {
+        max-width: 1300px;
+        margin: 2rem auto;
+        padding: 1rem;
+    }
+
+    /* SYSTEM BAR */
+    .sys-bar {
+        background: #05050f;
+        border: 1px solid #00f3ff;
+        border-radius: 8px 8px 0 0;
+        padding: 0.8rem 1.5rem;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 1rem;
+        font-family: 'Orbitron', monospace;
+        font-size: 0.8rem;
+        box-shadow: 0 0 10px rgba(0,243,255,0.3);
+    }
+    .sys-host { color: #00ff88; text-shadow: 0 0 3px #00ff88; }
+    .sys-time { color: #00f3ff; letter-spacing: 2px; }
+    .led-cyan {
+        width: 10px;
+        height: 10px;
+        background: #00f3ff;
+        border-radius: 50%;
+        display: inline-block;
+        box-shadow: 0 0 5px #00f3ff;
+        animation: pulseCyan 1.5s infinite;
+        margin-right: 6px;
+    }
+    @keyframes pulseCyan {
+        0%,100% { opacity: 0.5; }
+        50% { opacity: 1; }
+    }
+
+    /* MAIN TERMINAL */
+    .lesson-terminal {
+        background: rgba(5, 5, 20, 0.85);
+        backdrop-filter: blur(12px);
+        border: 1px solid rgba(0,243,255,0.6);
+        border-radius: 0 0 16px 16px;
+        overflow: hidden;
+        box-shadow: 0 20px 40px rgba(0,0,0,0.5), 0 0 20px rgba(0,243,255,0.2);
+    }
+    .terminal-header {
+        background: #080814;
+        padding: 0.8rem 1.2rem;
+        border-bottom: 1px solid #00f3ff;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 10px;
+    }
+    .terminal-dots { display: flex; gap: 8px; }
+    .dot { width: 12px; height: 12px; border-radius: 50%; }
+    .red { background: #ff5f56; }
+    .yellow { background: #ffbd2e; }
+    .green { background: #27c93f; }
+    .terminal-title {
+        font-family: 'Orbitron', monospace;
+        font-size: 0.85rem;
+        letter-spacing: 1px;
+        color: #00f3ff;
+    }
+    .terminal-command {
+        font-size: 0.7rem;
+        background: #00000060;
+        padding: 0.2rem 0.7rem;
+        border-radius: 6px;
+        color: #88aaff;
+    }
+    .terminal-body { padding: 2rem; }
+
+    /* LESSON HEADER */
+    .lesson-header-detail {
+        margin-bottom: 2rem;
+        padding-bottom: 1rem;
+        border-bottom: 1px solid #00f3ff40;
+    }
+    .info-terminal-detail {
+        width: 100%;
+    }
+    .info-line-detail {
+        display: flex;
+        align-items: baseline;
+        gap: 20px;
+        padding: 10px;
+        margin: 8px 0;
+        background: #0a0a1a60;
+        border-left: 3px solid #00f3ff;
+        flex-wrap: wrap;
+    }
+    .prompt {
+        font-weight: bold;
+        color: #00ff88;
+        min-width: 160px;
+        font-size: 0.75rem;
+        font-family: 'Orbitron', monospace;
+    }
+    .value {
+        font-size: 0.95rem;
+        word-break: break-word;
+        flex: 1;
+    }
+    .neon-cyan { color: #00f3ff; text-shadow: 0 0 3px cyan; }
+    .neon-purple { color: #aa66ff; text-shadow: 0 0 3px #aa66ff; }
+    .desc-text {
+        color: #ddccff;
+        line-height: 1.5;
+        white-space: pre-wrap;
+    }
+    .hash-value {
+        font-family: monospace;
+        color: #88aaff;
+    }
+    .active-status {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+    .pulse-dot {
+        width: 8px;
+        height: 8px;
+        background: #00ff88;
+        border-radius: 50%;
+        display: inline-block;
+        animation: pulse 1s infinite;
+    }
+    @keyframes pulse {
+        0%,100% { opacity: 0.5; }
+        50% { opacity: 1; }
+    }
+
+    /* VIDEO SECTION */
+    .video-section {
+        margin-bottom: 2rem;
+    }
+    .section-header-detail {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        margin-bottom: 1rem;
+        border-bottom: 1px solid #00f3ff;
+        padding-bottom: 8px;
+        flex-wrap: wrap;
+    }
+    .section-icon { font-size: 1.2rem; }
+    .section-title {
+        font-family: 'Orbitron', monospace;
+        color: #00f3ff;
+        letter-spacing: 1px;
+        font-size: 0.9rem;
+    }
+    .section-cmd {
+        font-size: 0.65rem;
+        background: #00000080;
+        padding: 0.2rem 0.6rem;
+        border-radius: 4px;
+        color: #88aaff;
+    }
+    .section-count {
+        font-size: 0.7rem;
+        background: #00f3ff20;
+        padding: 0.2rem 0.6rem;
+        border-radius: 20px;
+        color: #00f3ff;
+    }
+    .video-container {
+        position: relative;
+        background: #000000;
+        border-radius: 12px;
+        overflow: hidden;
+        border: 2px solid #00f3ff;
+        box-shadow: 0 0 20px rgba(0,243,255,0.3);
+    }
+    .cyber-video {
+        width: 100%;
+        max-height: 500px;
+        display: block;
+    }
+    .video-controls-overlay {
+        position: absolute;
+        bottom: 10px;
+        right: 10px;
+        display: flex;
+        gap: 10px;
+        pointer-events: none;
+    }
+    .video-badge {
+        background: #ff3366;
+        padding: 0.2rem 0.6rem;
+        border-radius: 20px;
+        font-size: 0.6rem;
+        font-family: 'Orbitron', monospace;
+        animation: pulseRed 1.5s infinite;
+    }
+    @keyframes pulseRed {
+        0%,100% { opacity: 0.7; }
+        50% { opacity: 1; }
+    }
+    .video-quality {
+        background: #00000080;
+        padding: 0.2rem 0.6rem;
+        border-radius: 20px;
+        font-size: 0.6rem;
+        backdrop-filter: blur(4px);
+    }
+
+    /* GALLERY SECTION */
+    .gallery-section {
+        margin-bottom: 2rem;
+    }
+    .gallery-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 1rem;
+        margin-top: 1rem;
+    }
+    .gallery-item {
+        position: relative;
+        cursor: pointer;
+        overflow: hidden;
+        border-radius: 12px;
+        border: 1px solid #00f3ff40;
+        transition: 0.2s;
+        aspect-ratio: 16/11;
+    }
+    .gallery-item img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        transition: 0.3s;
+    }
+    .gallery-item:hover {
+        border-color: #00f3ff;
+        transform: scale(1.02);
+        box-shadow: 0 0 15px rgba(0,243,255,0.3);
+    }
+    .gallery-item:hover img {
+        transform: scale(1.1);
+    }
+    .gallery-overlay {
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: rgba(0,0,0,0.6);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        opacity: 0;
+        transition: 0.2s;
+    }
+    .gallery-item:hover .gallery-overlay {
+        opacity: 1;
+    }
+    .zoom-icon {
+        font-size: 2rem;
+        color: #00f3ff;
+    }
+
+    /* LESSON STATISTICS */
+    .lesson-stats {
+        margin-bottom: 2rem;
+        padding: 1rem;
+        background: #05050f40;
+        border-radius: 12px;
+        border: 1px solid #00f3ff20;
+    }
+    .stats-header-detail {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin-bottom: 1rem;
+        padding-bottom: 6px;
+        border-bottom: 1px solid #00f3ff40;
+    }
+    .stats-icon { font-size: 1.2rem; }
+    .stats-title {
+        font-family: 'Orbitron', monospace;
+        color: #00f3ff;
+        font-size: 0.8rem;
+    }
+    .stats-grid-detail {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+        gap: 1rem;
+    }
+    .stat-card-detail {
+        text-align: center;
+        padding: 1rem;
+        background: #0a0a1a;
+        border-radius: 8px;
+        border: 1px solid #00f3ff40;
+    }
+    .stat-value {
+        font-size: 1.5rem;
+        font-family: 'Orbitron', monospace;
+        color: #00f3ff;
+    }
+    .stat-label {
+        font-size: 0.65rem;
+        color: #88aaff;
+        margin-top: 6px;
+    }
+
+    /* ACTION BUTTONS */
+    .action-section {
+        margin: 2rem 0;
+        padding: 1rem;
+        background: #05050f40;
+        border-radius: 12px;
+    }
+    .action-buttons-detail {
+        display: flex;
+        gap: 1rem;
+        justify-content: center;
+        flex-wrap: wrap;
+    }
+    .cyber-complete-btn, .cyber-note-btn, .cyber-share-btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        padding: 0.8rem 1.8rem;
+        background: #0a0a2a;
+        border: 1px solid #00f3ff;
+        border-radius: 40px;
+        color: #00f3ff;
+        font-family: 'Orbitron', monospace;
+        font-size: 0.8rem;
+        font-weight: bold;
+        cursor: pointer;
+        transition: 0.2s;
+    }
+    .cyber-complete-btn {
+        background: #00ff8820;
+        border-color: #00ff88;
+        color: #00ff88;
+    }
+    .cyber-complete-btn:hover {
+        background: #00ff88;
+        color: black;
+        box-shadow: 0 0 20px #00ff88;
+        transform: translateY(-2px);
+    }
+    .cyber-note-btn {
+        border-color: #ffaa00;
+        color: #ffaa00;
+    }
+    .cyber-note-btn:hover {
+        background: #ffaa00;
+        color: black;
+        box-shadow: 0 0 15px #ffaa00;
+    }
+    .cyber-share-btn {
+        border-color: #aa66ff;
+        color: #aa66ff;
+    }
+    .cyber-share-btn:hover {
+        background: #aa66ff;
+        color: black;
+        box-shadow: 0 0 15px #aa66ff;
+    }
+
+    /* NAVIGATION */
+    .nav-terminal-detail {
+        margin-top: 2rem;
+        padding: 1rem;
+        background: #05050f40;
+        border-radius: 12px;
+        border: 1px solid #00f3ff20;
+    }
+    .nav-title {
+        font-family: 'Orbitron', monospace;
+        font-size: 0.7rem;
+        color: #00f3ff;
+        margin-bottom: 12px;
+        letter-spacing: 2px;
+    }
+    .nav-buttons-detail {
+        display: flex;
+        gap: 1rem;
+        flex-wrap: wrap;
+        justify-content: center;
+    }
+    .nav-cyber-btn-detail {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 0.5rem 1.2rem;
+        background: #0a0a2a;
+        border: 1px solid #00f3ff;
+        border-radius: 40px;
+        color: #00f3ff;
+        text-decoration: none;
+        font-family: 'Orbitron', monospace;
+        font-size: 0.7rem;
+        cursor: pointer;
+        transition: 0.2s;
+    }
+    .nav-cyber-btn-detail:hover {
+        background: #00f3ff;
+        color: black;
+        box-shadow: 0 0 12px #00f3ff;
+        transform: translateY(-2px);
+    }
+
+    /* EMPTY / LOCKED STATE */
+    .empty-terminal-state {
+        text-align: center;
+        padding: 3rem;
+        background: #00000050;
+        border: 1px dashed #ff3366;
+        border-radius: 16px;
+    }
+    .error-code {
+        font-size: 2rem;
+        font-family: 'Orbitron', monospace;
+        color: #ff3366;
+    }
+    .error-icon { font-size: 3rem; margin: 1rem 0; }
+    .error-msg {
+        font-size: 1.2rem;
+        margin-bottom: 1rem;
+        color: #ffaa88;
+    }
+    .error-solution {
+        font-size: 0.8rem;
+        color: #00ff88;
+        background: #0a0a1a;
+        display: inline-block;
+        padding: 0.3rem 1rem;
+        border-radius: 20px;
+        font-family: monospace;
+    }
+    .error-hint {
+        margin-top: 0.5rem;
+        font-size: 0.65rem;
+        color: #6688aa;
+    }
+
+    .terminal-footer-detail {
+        background: #030310;
+        padding: 0.8rem;
+        text-align: center;
+        font-size: 0.65rem;
+        border-top: 1px solid #00f3ff40;
+        display: flex;
+        justify-content: center;
+        gap: 1rem;
+        flex-wrap: wrap;
+    }
+
+    /* IMAGE MODAL */
+    .image-modal {
+        display: none;
+        position: fixed;
+        z-index: 10000;
+        left: 0;
+        top: 0;
+        width: 100%;
+        height: 100%;
+        background-color: rgba(0,0,0,0.95);
+        backdrop-filter: blur(10px);
+    }
+    .modal-content {
+        margin: auto;
+        display: block;
+        max-width: 90%;
+        max-height: 90%;
+        margin-top: 5%;
+        border: 3px solid #00f3ff;
+        border-radius: 8px;
+        box-shadow: 0 0 50px rgba(0,243,255,0.5);
+    }
+    .modal-close {
+        position: absolute;
+        top: 20px;
+        right: 35px;
+        color: #00f3ff;
+        font-size: 40px;
+        font-weight: bold;
+        cursor: pointer;
+        transition: 0.2s;
+    }
+    .modal-close:hover {
+        color: #ff3366;
+        text-shadow: 0 0 10px #ff3366;
+    }
+    .modal-caption {
+        text-align: center;
+        color: #00f3ff;
+        padding: 10px 0;
+        font-family: 'Orbitron', monospace;
+    }
+
+    @media (max-width: 768px) {
+        .terminal-body { padding: 1rem; }
+        .info-line-detail { flex-direction: column; gap: 5px; align-items: flex-start; }
+        .prompt { min-width: auto; }
+        .gallery-grid { grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); }
+        .stats-grid-detail { grid-template-columns: 1fr; }
+        .action-buttons-detail { flex-direction: column; align-items: stretch; }
+        .nav-buttons-detail { flex-direction: column; align-items: center; }
+        .modal-content { max-width: 95%; margin-top: 20%; }
+    }
+</style>
+
+<script>
+    function updateSysTime() {
+        const now = new Date();
+        document.getElementById('sysTime').innerText = now.toLocaleTimeString('en-GB');
+    }
+    setInterval(updateSysTime, 1000);
+    updateSysTime();
+
+    // Random statistics for demonstration
+    const views = ['1.2k', '2.5k', '3.8k', '5.2k', '7.8k', '10k'];
+    const durations = ['15:24', '22:18', '34:42', '45:30', '58:16'];
+    const completions = ['78%', '82%', '85%', '89%', '92%', '95%'];
+    const ratings = ['4.5', '4.6', '4.7', '4.8', '4.9', '5.0'];
+
+    const viewElem = document.getElementById('viewCount');
+    const durationElem = document.getElementById('duration');
+    const completionElem = document.getElementById('completion');
+    const ratingElem = document.getElementById('rating');
+
+    if (viewElem) viewElem.textContent = views[Math.floor(Math.random() * views.length)];
+    if (durationElem) durationElem.textContent = durations[Math.floor(Math.random() * durations.length)];
+
+    if (ratingElem) ratingElem.textContent = ratings[Math.floor(Math.random() * ratings.length)];
+
+    function markComplete() {
+        alert('✓ Lesson marked as completed!\n\n"{{ lesson.name }}" has been added to your完成的 lessons.');
+    }
+
+    function takeNotes() {
+        alert('📝 Notes feature coming soon!\n\nYou can take notes for "{{ lesson.name }}".');
+    }
+
+    function shareLesson() {
+        const url = window.location.href;
+        navigator.clipboard.writeText(url).then(() => {
+            alert('✅ Lesson link copied to clipboard!\n\nShare with your friends.');
+        });
+    }
+
+    // Image Modal Functions
+    function openImageModal(imageUrl) {
+        const modal = document.getElementById('imageModal');
+        const modalImg = document.getElementById('modalImage');
+        const caption = document.getElementById('modalCaption');
+
+        modal.style.display = 'block';
+        modalImg.src = imageUrl;
+        caption.innerHTML = 'Lesson Material - {{ lesson.name }}';
+
+        // Close on escape key
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Escape') {
+                closeImageModal();
+            }
+        });
+    }
+
+    function closeImageModal() {
+        document.getElementById('imageModal').style.display = 'none';
+    }
+
+    // Close modal when clicking outside
+    window.onclick = function(event) {
+        const modal = document.getElementById('imageModal');
+        if (event.target == modal) {
+            modal.style.display = 'none';
+        }
+    }
+</script>
+{% endblock %}

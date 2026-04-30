@@ -1,0 +1,26 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}✎ EDIT_USER::TERMINAL ✎{% endblock %}
+
+{% block content %}
+<form method="post" enctype="multipart/form-data">
+    {% csrf_token %}
+    <select name="course_id">
+        {% for course in courses %}
+            <option value="{{ course.id }}">{{ course.name }}</option>
+        {% endfor %}
+    </select>
+
+    <input type="text" name="name" placeholder="Lesson name">
+    <textarea name="description" placeholder="Lesson description"></textarea>
+    <input type="file" name="image1" accept="image/*">
+    <input type="file" name="image2" accept="image/*">
+    <input type="file" name="image3" accept="image/*">
+    <input type="file" name="image4" accept="image/*">
+    <input type="file" name="image5" accept="image/*">
+    <input type="file" name="video" accept="video/*">
+
+    <button type="submit">Add Lesson</button>
+</form>
+{% endblock %}

@@ -1,0 +1,72 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ test.name }} - Natijalar{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="card">
+        <div class="card-header {% if result.ball >= 70 %}bg-success{% elif result.ball >= 50 %}bg-warning{% else %}bg-danger{% endif %} text-white">
+            <h2>Test natijalari: {{ test.name }}</h2>
+        </div>
+        
+        <div class="card-body">
+            <div class="result-summary text-center mb-4">
+                <h3>Sizning natijangiz: <strong>{{ result.ball }}%</strong></h3>
+                <div class="progress mb-3" style="height: 30px;">
+                    <div class="progress-bar {% if result.ball >= 70 %}bg-success{% elif result.ball >= 50 %}bg-warning{% else %}bg-danger{% endif %}" 
+                         role="progressbar" 
+                         style="width: {{ result.ball }}%;" 
+                         aria-valuenow="{{ result.ball }}" 
+                         aria-valuemin="0" 
+                         aria-valuemax="100">
+                        {{ result.ball }}%
+                    </div>
+                </div>
+                <p class="lead">
+                    To'g'ri javoblar: {{ result.correct_answers }} / {{ result.total_questions }}
+                </p>
+                
+                {% if result.ball >= 70 %}
+                    <div class="alert alert-success">Ajoyib! Siz testni muvaffaqiyatli topshirdingiz!</div>
+                {% elif result.ball >= 50 %}
+                    <div class="alert alert-warning">Yaxshi! Yana biroz harakat qiling!</div>
+                {% else %}
+                    <div class="alert alert-danger">Testni qayta topshirib ko'ring!</div>
+                {% endif %}
+            </div>
+            
+            <hr>
+            
+            <h4>Batafsil javoblar:</h4>
+            {% for item in questions_with_answers %}
+                <div class="question-review mb-4 p-3 border rounded {% if item.is_correct %}border-success{% else %}border-danger{% endif %}">
+                    <h5>{{ forloop.counter }}. {{ item.question.question }}</h5>
+                    
+                    <div class="row mt-2">
+                        <div class="col-md-6">
+                            <p class="mb-1">
+                                <strong>Sizning javobingiz:</strong>
+                                <span class="{% if item.is_correct %}text-success{% else %}text-danger{% endif %}">
+                                    {{ item.user_answer_text }}
+                                </span>
+                            </p>
+                        </div>
+                        <div class="col-md-6">
+                            <p class="mb-1">
+                                <strong>To'g'ri javob:</strong>
+                                <span class="text-success">{{ item.correct_answer_text }}</span>
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            {% endfor %}
+            
+            <div class="text-center mt-4">
+                <a href="{% url 'take_test' test.slug %}" class="btn btn-primary">Testni qayta topshirish</a>
+                <a href="{% url 'test_detail' test.slug %}" class="btn btn-secondary">Test haqida</a>
+                <a href="{% url 'home' %}" class="btn btn-info">Bosh sahifa</a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

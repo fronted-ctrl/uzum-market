@@ -1,0 +1,211 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}✎ ADD_QUESTION::TERMINAL ✎{% endblock %}
+
+{% block content %}
+<link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Rajdhani:wght@400;600;700&display=swap" rel="stylesheet">
+
+<style>
+  .term-root {
+    max-width: 680px;
+    margin: 40px auto;
+    background: #0a0a14;
+    border: 1.5px solid #ff2d78;
+    border-radius: 14px;
+    overflow: hidden;
+    font-family: 'Share Tech Mono', monospace;
+    position: relative;
+  }
+  .term-root::after {
+    content: '';
+    position: absolute;
+    left: 0; right: 0;
+    height: 2px;
+    background: linear-gradient(90deg, transparent, #ff2d7860, transparent);
+    animation: scan 3s linear infinite;
+    pointer-events: none;
+  }
+  @keyframes scan { 0% { top: 0; } 100% { top: 100%; } }
+
+  .term-topbar {
+    background: #0f0f20;
+    border-bottom: 1px solid #ff2d7840;
+    padding: 10px 16px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .term-dots { display: flex; gap: 7px; }
+  .term-dot { width: 12px; height: 12px; border-radius: 50%; }
+  .dot-r { background: #ff5f57; }
+  .dot-y { background: #febc2e; }
+  .dot-g { background: #28c840; }
+  .term-title { color: #ff2d78; font-size: 12px; letter-spacing: 2px; flex: 1; text-align: center; }
+  .term-path { color: #555; font-size: 11px; }
+
+  .term-badge { text-align: center; margin: 16px 0 8px; }
+  .term-badge span {
+    font-size: 11px; color: #00ffe7;
+    border: 1px solid #00ffe740;
+    padding: 4px 14px; border-radius: 4px; letter-spacing: 2px;
+  }
+  .term-heading {
+    text-align: center;
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 26px; font-weight: 700;
+    color: #ff2d78; letter-spacing: 4px;
+    text-transform: uppercase;
+    margin: 6px 0 20px;
+    text-shadow: 0 0 18px #ff2d7860;
+  }
+  .term-body { padding: 0 28px 28px; }
+
+  .term-field { margin-bottom: 16px; }
+  .term-label {
+    display: flex; align-items: center; gap: 8px;
+    font-size: 11px; letter-spacing: 2px; color: #00ffe7;
+    margin-bottom: 7px; text-transform: uppercase;
+  }
+  .term-input {
+    width: 100%;
+    background: #0d1a2e;
+    border: 1.5px solid #00ffe740;
+    border-radius: 6px;
+    color: #e0f7ff;
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 13px;
+    padding: 10px 14px;
+    outline: none;
+    box-sizing: border-box;
+    transition: border-color .2s, box-shadow .2s;
+  }
+  .term-input:focus { border-color: #00ffe7; box-shadow: 0 0 0 2px #00ffe720; }
+  .term-input::placeholder { color: #2a4a5a; }
+
+  .term-file-wrap {
+    background: #0d1a2e;
+    border: 1.5px dashed #ff2d7840;
+    border-radius: 6px; padding: 12px 14px;
+    cursor: pointer; display: flex; align-items: center; gap: 10px;
+    color: #ff2d78; font-size: 12px; letter-spacing: 1px;
+    transition: border-color .2s;
+  }
+  .term-file-wrap:hover { border-color: #ff2d78; }
+  .term-file-wrap input { display: none; }
+  .term-file-name { color: #00ffe7; font-size: 11px; margin-left: auto; }
+
+  .term-divider { border: none; border-top: 1px solid #ff2d7820; margin: 8px 0 18px; }
+
+  .answers-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .term-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+
+  .select-wrap { position: relative; }
+  .term-select {
+    width: 100%;
+    background: #0d1a2e; border: 1.5px solid #00ffe740;
+    border-radius: 6px; color: #e0f7ff;
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 13px; padding: 10px 14px;
+    outline: none; box-sizing: border-box;
+    cursor: pointer; appearance: none;
+    transition: border-color .2s;
+  }
+  .term-select:focus { border-color: #00ffe7; }
+  .select-arrow {
+    position: absolute; right: 14px; top: 50%;
+    transform: translateY(-50%); color: #00ffe7;
+    pointer-events: none; font-size: 10px;
+  }
+
+  .term-btn {
+    width: 100%;
+    background: linear-gradient(90deg, #ff2d78, #ff6fa3);
+    border: none; border-radius: 7px;
+    color: #fff; font-family: 'Rajdhani', sans-serif;
+    font-size: 16px; font-weight: 700; letter-spacing: 3px;
+    padding: 13px 0; cursor: pointer;
+    text-transform: uppercase;
+    display: flex; align-items: center; justify-content: center; gap: 10px;
+    margin-top: 20px;
+    transition: opacity .2s, transform .1s;
+  }
+  .term-btn:hover { opacity: 0.88; }
+  .term-btn:active { transform: scale(0.98); }
+</style>
+
+<div class="term-root">
+  <div class="term-topbar">
+    <div class="term-dots">
+      <div class="term-dot dot-r"></div>
+      <div class="term-dot dot-y"></div>
+      <div class="term-dot dot-g"></div>
+    </div>
+    <div class="term-title">ADD_QUESTION.sh --new</div>
+    <div class="term-path">~/quiz/add</div>
+  </div>
+
+  <div class="term-badge"><span>⬡ QUESTION MANAGER v2.0 ⬡</span></div>
+  <div class="term-heading">Add Question</div>
+
+  <div class="term-body">
+    <form action="" method="post" enctype="multipart/form-data">
+      {% csrf_token %}
+
+      <div class="term-field">
+        <label class="term-label">🏷 Savol nomi</label>
+        <input class="term-input" type="text" name="name" placeholder="Savol nomini kiriting...">
+      </div>
+
+      <div class="term-field">
+        <label class="term-label">❓ Savol matni</label>
+        <input class="term-input" type="text" name="question" placeholder="Savolni yozing...">
+      </div>
+
+      <div class="term-field">
+        <label class="term-label">🖼 Rasm (ixtiyoriy)</label>
+        <label class="term-file-wrap" for="imgInput">
+          <span>[ fayl tanlang ]</span>
+          <span class="term-file-name" id="fileName">— tanlanmagan —</span>
+          <input type="file" name="image" id="imgInput" accept="image/*"
+            onchange="document.getElementById('fileName').textContent = this.files[0]?.name || '— tanlanmagan —'">
+        </label>
+      </div>
+
+      <hr class="term-divider">
+
+      <div class="term-field">
+        <label class="term-label">📋 Javob variantlari</label>
+        <div class="answers-grid">
+          <input class="term-input" type="text" name="answer1" placeholder="① Birinchi variant">
+          <input class="term-input" type="text" name="answer2" placeholder="② Ikkinchi variant">
+          <input class="term-input" type="text" name="answer3" placeholder="③ Uchinchi variant">
+          <input class="term-input" type="text" name="answer4" placeholder="④ To'rtinchi variant">
+        </div>
+      </div>
+
+      <div class="term-row">
+        <div class="term-field">
+          <label class="term-label">✅ To'g'ri variant</label>
+          <div class="select-wrap">
+            <select class="term-select" name="current_answer" id="">
+              <option value="1">Birinchi variant</option>
+              <option value="2">Ikkinchi variant</option>
+              <option value="3">Uchinchi variant</option>
+              <option value="4">To'rtinchi variant</option>
+            </select>
+            <span class="select-arrow">▼</span>
+          </div>
+        </div>
+
+        <div class="term-field">
+          <label class="term-label">🏆 Ball</label>
+          <input class="term-input" type="number" name="ball" placeholder="Masalan: 10">
+        </div>
+      </div>
+
+      <button type="submit" class="term-btn">▶ Yuborish</button>
+    </form>
+  </div>
+</div>
+{% endblock %}

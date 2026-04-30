@@ -1,0 +1,37 @@
+{% extends 'base.html' %}
+
+{% block title %}Mening natijalarim{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <h2>Mening test natijalarim</h2>
+    
+    <div class="row">
+        {% for result in results %}
+            <div class="col-md-6 mb-3">
+                <div class="card">
+                    <div class="card-header">
+                        <h5>{{ result.name }}</h5>
+                        <small class="text-muted">{{ result.created_at|date:"d.m.Y H:i" }}</small>
+                    </div>
+                    <div class="card-body">
+                        <p>Ball: <strong>{{ result.current_ball }}%</strong></p>
+                        <div class="progress">
+                            <div class="progress-bar {% if result.current_ball >= 70 %}bg-success{% elif result.current_ball >= 50 %}bg-warning{% else %}bg-danger{% endif %}" 
+                                 style="width: {{ result.current_ball }}%">
+                                {{ result.current_ball }}%
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        {% empty %}
+            <div class="col-12">
+                <div class="alert alert-info">
+                    Siz hali hech qanday test topshirmagansiz.
+                </div>
+            </div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,825 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}📝 REGISTER_TEACHER :: COURSE_CREATOR_TERMINAL {% endblock %}
+
+{% block content %}
+<div class="cyber-register-container">
+    <!-- SYSTEM STATUS BAR -->
+    <div class="sys-bar">
+        <div class="sys-host">TEACHER@CREATOR:~$</div>
+        <div class="sys-time" id="sysTime">--:--:--</div>
+        <div class="sys-status">
+            <span class="led-green"></span> REGISTER_MODE::TEACHER
+        </div>
+    </div>
+
+    <!-- MAIN REGISTER TERMINAL -->
+    <div class="register-terminal">
+        <div class="terminal-header">
+            <div class="terminal-dots">
+                <span class="dot red"></span>
+                <span class="dot yellow"></span>
+                <span class="dot green"></span>
+            </div>
+            <div class="terminal-title">
+                <span class="register-icon">📝</span> COURSE_CREATOR::[NEW_COURSE_REGISTRATION]
+            </div>
+            <div class="terminal-command">$> vim /courses/new_course.yaml</div>
+        </div>
+
+        <div class="terminal-body">
+            <!-- MESSAGES SECTION -->
+            {% if messages %}
+            <div class="messages-terminal">
+                {% for message in messages %}
+                <div class="alert-message {% if message.tags == 'error' %}alert-error{% elif message.tags == 'success' %}alert-success{% else %}alert-info{% endif %}">
+                    <span class="alert-icon">
+                        {% if message.tags == 'error' %}⚠️{% elif message.tags == 'success' %}✅{% else %}ℹ️{% endif %}
+                    </span>
+                    <span class="alert-text">{{ message }}</span>
+                    <button class="alert-close" onclick="this.parentElement.remove()">✕</button>
+                </div>
+                {% endfor %}
+            </div>
+            {% endif %}
+
+            <!-- REGISTRATION FORM -->
+            <form method="post" enctype="multipart/form-data" class="cyber-form" id="courseForm">
+                {% csrf_token %}
+
+                <!-- COURSE NAME SECTION -->
+                <div class="form-section">
+                    <div class="section-header">
+                        <span class="section-icon">📛</span>
+                        <span class="section-title">COURSE.BASIC_INFO</span>
+                        <span class="section-cmd">$> --required</span>
+                    </div>
+
+                    <div class="input-group-terminal">
+                        <label class="input-label-terminal">
+                            <span class="label-prompt">$> COURSE.NAME</span>
+                            <span class="label-required">[REQUIRED]</span>
+                        </label>
+                        <input type="text"
+                               name="name"
+                               placeholder="Kurs nomini kiriting"
+                               class="cyber-input-terminal"
+                               required
+                               autocomplete="off">
+                        <div class="input-hint-terminal">
+                            <span class="hint-icon">💡</span>
+                            <span>Enter a descriptive course name (min 3 characters, max 100)</span>
+                        </div>
+                    </div>
+
+                    <div class="input-group-terminal">
+                        <label class="input-label-terminal">
+                            <span class="label-prompt">$> COURSE.DESCRIPTION</span>
+                            <span class="label-optional">[OPTIONAL]</span>
+                        </label>
+                        <textarea name="description"
+                                  placeholder="Kurs tavsifi - what students will learn, prerequisites, etc."
+                                  class="cyber-textarea-terminal"
+                                  rows="5"></textarea>
+                        <div class="input-hint-terminal">
+                            <span class="hint-icon">📝</span>
+                            <span>Detailed description helps students understand course value (max 2000 chars)</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- IMAGE UPLOAD SECTION -->
+                <div class="form-section">
+                    <div class="section-header">
+                        <span class="section-icon">🖼️</span>
+                        <span class="section-title">COURSE.MEDIA</span>
+                        <span class="section-cmd">$> --upload image</span>
+                    </div>
+
+                    <div class="image-upload-area">
+                        <div class="upload-preview" id="imagePreview">
+                            <div class="preview-placeholder">
+                                <span class="placeholder-icon">📸</span>
+                                <span>No image selected</span>
+                            </div>
+                        </div>
+                        <div class="upload-controls">
+                            <label class="cyber-upload-btn">
+                                <input type="file"
+                                       name="image"
+                                       accept="image/*"
+                                       class="hidden-file-input"
+                                       id="courseImage"
+                                       onchange="previewImage(this)">
+                                <span class="btn-icon">📤</span>
+                                <span class="btn-text">SELECT_IMAGE.exe</span>
+                            </label>
+                            <div class="upload-hint-terminal">
+                                <span class="hint-icon">ℹ️</span>
+                                <span>Supported formats: JPG, PNG, GIF, WEBP | Max size: 5MB</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- CATEGORY SELECTION -->
+                <div class="form-section">
+                    <div class="section-header">
+                        <span class="section-icon">📂</span>
+                        <span class="section-title">COURSE.CATEGORY</span>
+                        <span class="section-cmd">$> --select category</span>
+                    </div>
+
+                    <div class="input-group-terminal">
+                        <label class="input-label-terminal">
+                            <span class="label-prompt">$> COURSE.CATEGORY_ID</span>
+                            <span class="label-required">[REQUIRED]</span>
+                        </label>
+                        <div class="cyber-select-container">
+                            <select name="category" class="cyber-select-terminal" required>
+                                <option value="">-- SELECT CATEGORY --</option>
+                                {% for category in categories %}
+                                <option value="{{ category.id }}">{{ category.name }}</option>
+                                {% endfor %}
+                            </select>
+                            <div class="select-arrow">▼</div>
+                        </div>
+                        <div class="input-hint-terminal">
+                            <span class="hint-icon">📌</span>
+                            <span>Choose the appropriate category for better discoverability</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- PRICE SECTION (OPTIONAL - agar modelda bo'lsa) -->
+                <div class="form-section">
+                    <div class="section-header">
+                        <span class="section-icon">💰</span>
+                        <span class="section-title">COURSE.PRICING</span>
+                        <span class="section-cmd">$> --set price</span>
+                    </div>
+
+                    <div class="input-group-terminal">
+                        <label class="input-label-terminal">
+                            <span class="label-prompt">$> COURSE.PRICE</span>
+                            <span class="label-optional">[OPTIONAL]</span>
+                        </label>
+                        <input type="number"
+                               name="price"
+                               placeholder="0"
+                               class="cyber-input-terminal price-input"
+                               min="0"
+                               step="1000">
+                        <div class="input-hint-terminal">
+                            <span class="hint-icon">💎</span>
+                            <span>Leave 0 or empty for free courses | Price in UZS</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- COURSE LEVEL SECTION -->
+                <div class="form-section">
+                    <div class="section-header">
+                        <span class="section-icon">📊</span>
+                        <span class="section-title">COURSE.LEVEL</span>
+                        <span class="section-cmd">$> --set difficulty</span>
+                    </div>
+
+                    <div class="radio-group-terminal">
+                        <label class="cyber-radio">
+                            <input type="radio" name="level" value="beginner" checked>
+                            <span class="radio-custom"></span>
+                            <span class="radio-label">🔰 BEGINNER</span>
+                        </label>
+                        <label class="cyber-radio">
+                            <input type="radio" name="level" value="intermediate">
+                            <span class="radio-custom"></span>
+                            <span class="radio-label">⚡ INTERMEDIATE</span>
+                        </label>
+                        <label class="cyber-radio">
+                            <input type="radio" name="level" value="advanced">
+                            <span class="radio-custom"></span>
+                            <span class="radio-label">🎯 ADVANCED</span>
+                        </label>
+                        <label class="cyber-radio">
+                            <input type="radio" name="level" value="expert">
+                            <span class="radio-custom"></span>
+                            <span class="radio-label">🏆 EXPERT</span>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- ACTION BUTTONS -->
+                <div class="action-terminal-section">
+                    <button type="submit" class="cyber-submit-terminal">
+                        <span class="btn-prompt">💾</span>
+                        <span class="btn-text">CREATE_COURSE.exe</span>
+                        <span class="btn-arrow">▶</span>
+                    </button>
+                    <button type="reset" class="cyber-reset-terminal" onclick="resetForm()">
+                        <span class="btn-prompt">⟳</span>
+                        <span class="btn-text">RESET_FORM</span>
+                    </button>
+                    <a href="{% url 'profile' %}" class="cyber-cancel-terminal">
+                        <span class="btn-prompt">⨯</span>
+                        <span class="btn-text">CANCEL_OPERATION</span>
+                    </a>
+                </div>
+            </form>
+
+            <!-- TERMINAL COMMANDS HINT -->
+            <div class="terminal-commands-hint">
+                <div class="hint-header">
+                    <span class="hint-icon">⌨️</span>
+                    <span>QUICK_COMMANDS</span>
+                </div>
+                <div class="commands-list">
+                    <code>$> help --course-creation</code>
+                    <code>$> preview --image</code>
+                    <code>$> validate --fields</code>
+                    <code>$> clear --form</code>
+                </div>
+            </div>
+        </div>
+
+        <!-- FOOTER -->
+        <div class="terminal-footer-detail">
+            <span>© COURSE_CREATOR_v1.0</span>
+            <span>•</span>
+            <span>📚 POWERED_BY_UZUM_MARKET</span>
+            <span>•</span>
+            <span>🔒 SECURE_SUBMISSION</span>
+        </div>
+    </div>
+</div>
+
+<!-- MAXIMAL CYBER REGISTER STYLE -->
+<style>
+    @import url('https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Orbitron:wght@400;700;900&display=swap');
+
+    * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+    }
+
+    body {
+        background: radial-gradient(ellipse at 50% 30%, #0a0a1a, #020208);
+        font-family: 'Share Tech Mono', monospace;
+        color: #c0e0ff;
+        min-height: 100vh;
+    }
+
+    .cyber-register-container {
+        max-width: 1000px;
+        margin: 2rem auto;
+        padding: 1rem;
+    }
+
+    /* SYSTEM BAR */
+    .sys-bar {
+        background: #05050f;
+        border: 1px solid #00ff88;
+        border-radius: 8px 8px 0 0;
+        padding: 0.8rem 1.5rem;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 1rem;
+        font-family: 'Orbitron', monospace;
+        font-size: 0.8rem;
+        box-shadow: 0 0 10px rgba(0,255,136,0.3);
+    }
+    .sys-host { color: #00ff88; text-shadow: 0 0 3px #00ff88; }
+    .sys-time { color: #00ff88; letter-spacing: 2px; }
+    .led-green {
+        width: 10px;
+        height: 10px;
+        background: #00ff88;
+        border-radius: 50%;
+        display: inline-block;
+        box-shadow: 0 0 5px #00ff88;
+        animation: pulseGreen 1.5s infinite;
+        margin-right: 6px;
+    }
+    @keyframes pulseGreen {
+        0%,100% { opacity: 0.5; }
+        50% { opacity: 1; }
+    }
+
+    /* MAIN TERMINAL */
+    .register-terminal {
+        background: rgba(5, 5, 20, 0.85);
+        backdrop-filter: blur(12px);
+        border: 1px solid rgba(0,255,136,0.6);
+        border-radius: 0 0 16px 16px;
+        overflow: hidden;
+        box-shadow: 0 20px 40px rgba(0,0,0,0.5), 0 0 20px rgba(0,255,136,0.2);
+    }
+    .terminal-header {
+        background: #080814;
+        padding: 0.8rem 1.2rem;
+        border-bottom: 1px solid #00ff88;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 10px;
+    }
+    .terminal-dots { display: flex; gap: 8px; }
+    .dot { width: 12px; height: 12px; border-radius: 50%; }
+    .red { background: #ff5f56; }
+    .yellow { background: #ffbd2e; }
+    .green { background: #27c93f; }
+    .terminal-title {
+        font-family: 'Orbitron', monospace;
+        font-size: 0.85rem;
+        letter-spacing: 1px;
+        color: #00ff88;
+    }
+    .terminal-command {
+        font-size: 0.7rem;
+        background: #00000060;
+        padding: 0.2rem 0.7rem;
+        border-radius: 6px;
+        color: #88ffaa;
+    }
+    .terminal-body { padding: 2rem; }
+
+    /* MESSAGES */
+    .messages-terminal {
+        margin-bottom: 1.5rem;
+    }
+    .alert-message {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 0.8rem 1rem;
+        margin-bottom: 0.8rem;
+        border-radius: 8px;
+        border-left: 4px solid;
+        animation: slideIn 0.3s ease;
+    }
+    @keyframes slideIn {
+        from { opacity: 0; transform: translateX(-20px); }
+        to { opacity: 1; transform: translateX(0); }
+    }
+    .alert-error {
+        background: #ff336620;
+        border-left-color: #ff3366;
+        color: #ff99aa;
+    }
+    .alert-success {
+        background: #00ff8820;
+        border-left-color: #00ff88;
+        color: #88ffaa;
+    }
+    .alert-info {
+        background: #00f3ff20;
+        border-left-color: #00f3ff;
+        color: #88ddff;
+    }
+    .alert-close {
+        margin-left: auto;
+        background: none;
+        border: none;
+        color: inherit;
+        cursor: pointer;
+        font-size: 1.2rem;
+        opacity: 0.7;
+        transition: 0.2s;
+    }
+    .alert-close:hover {
+        opacity: 1;
+    }
+
+    /* FORM SECTIONS */
+    .form-section {
+        margin-bottom: 2rem;
+        padding: 1.2rem;
+        background: #05050f40;
+        border: 1px solid #00ff8820;
+        border-radius: 12px;
+        transition: 0.2s;
+    }
+    .form-section:hover {
+        border-color: #00ff8860;
+        box-shadow: 0 0 15px rgba(0,255,136,0.1);
+    }
+    .section-header {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        margin-bottom: 1.5rem;
+        border-bottom: 1px solid #00ff88;
+        padding-bottom: 8px;
+        flex-wrap: wrap;
+    }
+    .section-icon { font-size: 1.2rem; }
+    .section-title {
+        font-family: 'Orbitron', monospace;
+        color: #00ff88;
+        letter-spacing: 1px;
+        font-size: 0.9rem;
+    }
+    .section-cmd {
+        font-size: 0.65rem;
+        background: #00000080;
+        padding: 0.2rem 0.6rem;
+        border-radius: 4px;
+        color: #88ffaa;
+    }
+
+    /* INPUT GROUPS */
+    .input-group-terminal {
+        margin-bottom: 1.2rem;
+    }
+    .input-label-terminal {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        margin-bottom: 8px;
+        font-size: 0.75rem;
+    }
+    .label-prompt {
+        font-family: 'Orbitron', monospace;
+        color: #00ff88;
+    }
+    .label-required {
+        color: #ff3366;
+        font-size: 0.6rem;
+    }
+    .label-optional {
+        color: #88aaff;
+        font-size: 0.6rem;
+    }
+    .cyber-input-terminal, .cyber-textarea-terminal {
+        width: 100%;
+        background: #0a0a1a;
+        border: 1px solid #00ff8840;
+        border-radius: 8px;
+        padding: 10px 14px;
+        color: #00ff88;
+        font-family: 'Share Tech Mono', monospace;
+        font-size: 0.9rem;
+        transition: 0.2s;
+    }
+    .cyber-input-terminal:focus, .cyber-textarea-terminal:focus {
+        outline: none;
+        border-color: #00ff88;
+        box-shadow: 0 0 10px #00ff8850;
+        background: #0f0f2a;
+    }
+    .cyber-input-terminal::placeholder, .cyber-textarea-terminal::placeholder {
+        color: #4466aa;
+    }
+    .input-hint-terminal {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        font-size: 0.65rem;
+        color: #88aaff;
+        margin-top: 6px;
+    }
+    .hint-icon {
+        font-size: 0.7rem;
+    }
+
+    /* IMAGE UPLOAD */
+    .image-upload-area {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 1.5rem;
+        align-items: flex-start;
+    }
+    .upload-preview {
+        width: 180px;
+        height: 180px;
+        background: #0a0a1a;
+        border: 2px dashed #00ff8840;
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        overflow: hidden;
+        transition: 0.2s;
+    }
+    .upload-preview img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+    .preview-placeholder {
+        text-align: center;
+        color: #88aaff;
+    }
+    .placeholder-icon {
+        font-size: 2.5rem;
+        display: block;
+        margin-bottom: 8px;
+    }
+    .upload-controls {
+        flex: 1;
+    }
+    .cyber-upload-btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        background: #0a0a2a;
+        border: 1px solid #00ff88;
+        border-radius: 40px;
+        padding: 0.6rem 1.2rem;
+        cursor: pointer;
+        transition: 0.2s;
+        font-family: 'Orbitron', monospace;
+        font-size: 0.75rem;
+    }
+    .cyber-upload-btn:hover {
+        background: #00ff88;
+        color: black;
+        box-shadow: 0 0 15px #00ff88;
+    }
+    .hidden-file-input {
+        display: none;
+    }
+
+    /* SELECT DROPDOWN */
+    .cyber-select-container {
+        position: relative;
+        width: 100%;
+    }
+    .cyber-select-terminal {
+        width: 100%;
+        background: #0a0a1a;
+        border: 1px solid #00ff8840;
+        border-radius: 8px;
+        padding: 10px 14px;
+        color: #00ff88;
+        font-family: 'Share Tech Mono', monospace;
+        font-size: 0.9rem;
+        cursor: pointer;
+        appearance: none;
+    }
+    .cyber-select-terminal:focus {
+        outline: none;
+        border-color: #00ff88;
+        box-shadow: 0 0 10px #00ff8850;
+    }
+    .select-arrow {
+        position: absolute;
+        right: 15px;
+        top: 50%;
+        transform: translateY(-50%);
+        color: #00ff88;
+        pointer-events: none;
+    }
+
+    /* RADIO GROUP */
+    .radio-group-terminal {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 1.5rem;
+        margin-top: 0.5rem;
+    }
+    .cyber-radio {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        cursor: pointer;
+        font-size: 0.8rem;
+    }
+    .cyber-radio input {
+        display: none;
+    }
+    .radio-custom {
+        width: 16px;
+        height: 16px;
+        border: 2px solid #00ff88;
+        border-radius: 50%;
+        display: inline-block;
+        position: relative;
+    }
+    .cyber-radio input:checked + .radio-custom::after {
+        content: '';
+        width: 8px;
+        height: 8px;
+        background: #00ff88;
+        border-radius: 50%;
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+    }
+    .radio-label {
+        color: #ccddff;
+    }
+
+    /* ACTION BUTTONS */
+    .action-terminal-section {
+        display: flex;
+        gap: 1rem;
+        justify-content: center;
+        margin-top: 2rem;
+        padding-top: 1rem;
+        border-top: 1px solid #00ff8840;
+        flex-wrap: wrap;
+    }
+    .cyber-submit-terminal, .cyber-reset-terminal, .cyber-cancel-terminal {
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        padding: 0.8rem 1.8rem;
+        border: none;
+        border-radius: 40px;
+        font-family: 'Orbitron', monospace;
+        font-weight: bold;
+        font-size: 0.8rem;
+        cursor: pointer;
+        transition: 0.2s;
+        text-decoration: none;
+    }
+    .cyber-submit-terminal {
+        background: #00ff8820;
+        border: 1px solid #00ff88;
+        color: #00ff88;
+    }
+    .cyber-submit-terminal:hover {
+        background: #00ff88;
+        color: black;
+        box-shadow: 0 0 20px #00ff88;
+        transform: translateY(-2px);
+    }
+    .cyber-reset-terminal {
+        background: #ffaa0020;
+        border: 1px solid #ffaa00;
+        color: #ffaa00;
+    }
+    .cyber-reset-terminal:hover {
+        background: #ffaa00;
+        color: black;
+        box-shadow: 0 0 15px #ffaa00;
+    }
+    .cyber-cancel-terminal {
+        background: #ff336620;
+        border: 1px solid #ff3366;
+        color: #ff99aa;
+    }
+    .cyber-cancel-terminal:hover {
+        background: #ff3366;
+        color: black;
+        box-shadow: 0 0 15px #ff3366;
+    }
+
+    /* COMMANDS HINT */
+    .terminal-commands-hint {
+        margin-top: 1.5rem;
+        padding: 0.8rem;
+        background: #05050f40;
+        border-radius: 8px;
+        border-left: 3px solid #00ff88;
+    }
+    .hint-header {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        margin-bottom: 8px;
+        font-size: 0.7rem;
+        color: #00ff88;
+    }
+    .commands-list {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.8rem;
+    }
+    .commands-list code {
+        font-size: 0.65rem;
+        background: #0a0a1a;
+        padding: 0.2rem 0.6rem;
+        border-radius: 4px;
+        color: #88ffaa;
+        cursor: pointer;
+        transition: 0.2s;
+    }
+    .commands-list code:hover {
+        background: #00ff8820;
+        color: #00ff88;
+    }
+
+    .terminal-footer-detail {
+        background: #030310;
+        padding: 0.8rem;
+        text-align: center;
+        font-size: 0.65rem;
+        border-top: 1px solid #00ff8840;
+        display: flex;
+        justify-content: center;
+        gap: 1rem;
+        flex-wrap: wrap;
+    }
+
+    .price-input {
+        max-width: 200px;
+    }
+
+    @media (max-width: 768px) {
+        .terminal-body { padding: 1rem; }
+        .image-upload-area { flex-direction: column; align-items: center; }
+        .upload-preview { width: 150px; height: 150px; }
+        .action-terminal-section { flex-direction: column; align-items: stretch; }
+        .cyber-submit-terminal, .cyber-reset-terminal, .cyber-cancel-terminal { justify-content: center; }
+        .radio-group-terminal { flex-direction: column; gap: 0.8rem; }
+    }
+</style>
+
+<script>
+    function updateSysTime() {
+        const now = new Date();
+        document.getElementById('sysTime').innerText = now.toLocaleTimeString('en-GB');
+    }
+    setInterval(updateSysTime, 1000);
+    updateSysTime();
+
+    // Image preview function
+    function previewImage(input) {
+        const preview = document.getElementById('imagePreview');
+        if (input.files && input.files[0]) {
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                preview.innerHTML = `<img src="${e.target.result}" alt="Preview">`;
+            }
+            reader.readAsDataURL(input.files[0]);
+        } else {
+            preview.innerHTML = `<div class="preview-placeholder">
+                <span class="placeholder-icon">📸</span>
+                <span>No image selected</span>
+            </div>`;
+        }
+    }
+
+    // Reset form function
+    function resetForm() {
+        document.getElementById('courseForm').reset();
+        const preview = document.getElementById('imagePreview');
+        preview.innerHTML = `<div class="preview-placeholder">
+            <span class="placeholder-icon">📸</span>
+            <span>No image selected</span>
+        </div>`;
+    }
+
+    // Command click handlers
+    document.querySelectorAll('.commands-list code').forEach(cmd => {
+        cmd.addEventListener('click', function() {
+            const command = this.textContent;
+            if (command === '$> clear --form') {
+                resetForm();
+            } else if (command === '$> validate --fields') {
+                validateForm();
+            } else if (command === '$> preview --image') {
+                document.getElementById('courseImage').click();
+            } else if (command === '$> help --course-creation') {
+                alert('📚 COURSE CREATION HELP\n\n' +
+                      'Required fields:\n' +
+                      '- Course name (min 3 chars)\n' +
+                      '- Category selection\n\n' +
+                      'Optional fields:\n' +
+                      '- Description\n' +
+                      '- Course image\n' +
+                      '- Price (free by default)\n' +
+                      '- Difficulty level\n\n' +
+                      'After submission, course will be reviewed by admin.');
+            }
+        });
+    });
+
+    function validateForm() {
+        const name = document.querySelector('input[name="name"]').value;
+        const category = document.querySelector('select[name="category"]').value;
+        let errors = [];
+
+        if (!name || name.length < 3) {
+            errors.push('❌ Course name must be at least 3 characters');
+        }
+        if (!category) {
+            errors.push('❌ Please select a category');
+        }
+
+        if (errors.length > 0) {
+            alert('⚠️ VALIDATION ERRORS:\n\n' + errors.join('\n'));
+        } else {
+            alert('✅ All required fields are valid!\n\nYou can now submit the form.');
+        }
+    }
+
+    // Auto-dismiss messages after 5 seconds
+    setTimeout(() => {
+        document.querySelectorAll('.alert-message').forEach(msg => {
+            setTimeout(() => {
+                msg.style.opacity = '0';
+                setTimeout(() => msg.remove(), 300);
+            }, 5000);
+        });
+    }, 1000);
+</script>
+{% endblock %}

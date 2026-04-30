@@ -1,0 +1,692 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}🌐 {{ category.name }} :: LANGUAGE_TERMINAL {% endblock %}
+
+{% block content %}
+<div class="cyber-language-container">
+    <!-- SYSTEM STATUS BAR -->
+    <div class="sys-bar">
+        <div class="sys-host">LANG@CATALOG:~$</div>
+        <div class="sys-time" id="sysTime">--:--:--</div>
+        <div class="sys-status">
+            <span class="led-magenta"></span> LANGUAGE_MODE::BROWSE
+        </div>
+    </div>
+
+    <!-- MAIN LANGUAGE TERMINAL -->
+    <div class="language-terminal">
+        <div class="terminal-header">
+            <div class="terminal-dots">
+                <span class="dot red"></span>
+                <span class="dot yellow"></span>
+                <span class="dot green"></span>
+            </div>
+            <div class="terminal-title">
+                <span class="language-icon">🌐</span> LANGUAGE_CATEGORY::[{{ category.name|upper }}]
+            </div>
+            <div class="terminal-command">$> ls -la /lang/{{ category.slug }}/</div>
+        </div>
+
+        <div class="terminal-body">
+            <!-- LANGUAGE CATEGORY HERO SECTION -->
+            <div class="language-hero">
+                <div class="hero-image">
+                    <div class="image-frame lang-frame">
+                        <img src="{{ category.image.url }}" alt="{{ category.name }}" class="category-img">
+                        <div class="image-glow lang-glow"></div>
+                    </div>
+                    <div class="image-badge lang-badge">
+                        <span class="badge-icon">🌍</span>
+                        <span class="badge-text">LANGUAGE_PACK</span>
+                    </div>
+                </div>
+
+                <div class="hero-info">
+                    <div class="info-terminal">
+                        <div class="info-line">
+                            <span class="prompt">$> LANG.NAME</span>
+                            <span class="value neon-magenta">{{ category.name }}</span>
+                        </div>
+                        <div class="info-line">
+                            <span class="prompt">$> LANG.DESC</span>
+                            <span class="value desc-text">{{ category.description }}</span>
+                        </div>
+                        <div class="info-line">
+                            <span class="prompt">$> SUBCATEGORY.COUNT</span>
+                            <span class="value neon-cyan">
+                                {{ category.language_categories.all|length }}
+                                {% if category.language_categories.all|length == 1 %}LANG_ITEM{% else %}LANG_ITEMS{% endif %}
+                            </span>
+                        </div>
+                        <div class="info-line">
+                            <span class="prompt">$> LANG.CODE</span>
+                            <span class="value slug-text">{{ category.slug|upper }}</span>
+                        </div>
+                        <div class="info-line">
+                            <span class="prompt">$> LANG.STATUS</span>
+                            <span class="value active-status">
+                                <span class="pulse-dot"></span> ACTIVE
+                            </span>
+                        </div>
+                        <div class="info-line">
+                            <span class="prompt">$> LANG.VIEWS</span>
+                            <span class="value slug-text">{{ category.views }}</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- LANGUAGE SUBCATEGORIES GRID -->
+            <div class="subcategories-section">
+                <div class="section-header">
+                    <span class="section-icon">📚</span>
+                    <span class="section-title">LANGUAGE_SUBCATEGORIES</span>
+                    <span class="section-cmd">$> --lang-dirs</span>
+                    <span class="section-count">[{{ category.language_categories.all|length }}]</span>
+                </div>
+
+                {% if category.language_categories.all %}
+                <div class="language-grid">
+                    {% for subc in category.language_categories.all %}
+                    <a href="{% url 'language_category_detail' slug=subc.slug %}" class="language-card">
+                        <div class="card-terminal lang-card-term">
+                            <div class="card-header-term lang-header">
+                                <div class="lang-code-badge">
+                                    <span class="lang-code-sm">{{ subc.name|slice:":3"|upper }}</span>
+                                </div>
+                                <span class="dir-name">{{ subc.name }}</span>
+                            </div>
+                            <div class="card-body-term">
+                                <div class="file-info">
+                                    <span class="info-label">TYPE:</span>
+                                    <span class="info-value language-type">Language Subcategory</span>
+                                </div>
+                                <div class="file-info">
+                                    <span class="info-label">SLUG:</span>
+                                    <span class="info-value">{{ subc.slug|truncatechars:25 }}</span>
+                                </div>
+                                <div class="file-info">
+                                    <span class="info-label">LESSONS:</span>
+                                    <span class="info-value">{{ subc.lessons.count|default:"0" }} modules</span>
+                                </div>
+                                <div class="file-info">
+                                    <span class="info-label">DIFFICULTY:</span>
+                                    <span class="info-value difficulty" id="diff-{{ forloop.counter }}">Loading...</span>
+                                </div>
+                            </div>
+                            <div class="card-footer-term">
+                                <span class="view-cmd">[EXPLORE_LANGUAGE] ▶</span>
+                            </div>
+                        </div>
+                        <div class="card-glow"></div>
+                    </a>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <div class="empty-terminal-state lang-empty">
+                    <div class="error-code">LANG_404</div>
+                    <div class="error-icon">🌐❌</div>
+                    <div class="error-msg">Hali language subkategoriyalar mavjud emas</div>
+                    <div class="error-solution">$> mkdir /lang/{{ category.slug }}/new_language</div>
+                    <div class="error-hint">[ADMIN: Add language subcategories to continue]</div>
+                </div>
+                {% endif %}
+            </div>
+
+            <!-- LANGUAGE STATISTICS -->
+            <div class="lang-stats">
+                <div class="stats-header">
+                    <span class="stats-icon">📊</span>
+                    <span class="stats-title">LANGUAGE_STATISTICS</span>
+                </div>
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-value" id="totalItems">{{ category.language_categories.all|length }}</div>
+                        <div class="stat-label">Total Subcategories</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value" id="activeItems">{{ category.language_categories.all|length }}</div>
+                        <div class="stat-label">Active Languages</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value" id="learningPath">{{ category.language_categories.all|length|add:"2" }}</div>
+                        <div class="stat-label">Learning Paths</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- QUICK NAVIGATION -->
+            <div class="nav-terminal">
+                <div class="nav-title">QUICK_ACCESS::LANGUAGE_HUB</div>
+                <div class="nav-buttons">
+                    <a href="{% url 'home' %}" class="nav-cyber-btn">
+                        <span class="btn-icon">⌂</span>
+                        <span class="btn-text">RETURN_HOME</span>
+                    </a>
+
+
+                    <button class="nav-cyber-btn" onclick="copyLanguageLink()">
+                        <span class="btn-icon">🔗</span>
+                        <span class="btn-text">SHARE_LANGUAGE</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- FOOTER -->
+        <div class="terminal-footer">
+            <span>© LANGUAGE_VIEWER_v2.0</span>
+            <span>•</span>
+            <span>🌍 LOCALE: {{ category.name }}</span>
+            <span>•</span>
+            <span>🔍 BROWSE_MODE: LANGUAGE</span>
+        </div>
+    </div>
+</div>
+
+<!-- MAXIMAL CYBER LANGUAGE STYLE -->
+<style>
+    @import url('https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Orbitron:wght@400;700;900&display=swap');
+
+    * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+    }
+
+    body {
+        background: radial-gradient(ellipse at 30% 40%, #0a0a1a, #020208);
+        font-family: 'Share Tech Mono', monospace;
+        color: #e0ccff;
+        min-height: 100vh;
+    }
+
+    .cyber-language-container {
+        max-width: 1400px;
+        margin: 2rem auto;
+        padding: 1rem;
+    }
+
+    /* SYSTEM BAR - Language Version */
+    .sys-bar {
+        background: #05050f;
+        border: 1px solid #ff00e6;
+        border-radius: 8px 8px 0 0;
+        padding: 0.8rem 1.5rem;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 1rem;
+        font-family: 'Orbitron', monospace;
+        font-size: 0.8rem;
+        box-shadow: 0 0 10px rgba(255,0,230,0.3);
+    }
+    .sys-host { color: #ff66cc; text-shadow: 0 0 3px #ff66cc; }
+    .sys-time { color: #ff00e6; letter-spacing: 2px; }
+    .led-magenta {
+        width: 10px;
+        height: 10px;
+        background: #ff00e6;
+        border-radius: 50%;
+        display: inline-block;
+        box-shadow: 0 0 5px #ff00e6;
+        animation: pulseMagenta 1.5s infinite;
+        margin-right: 6px;
+    }
+    @keyframes pulseMagenta {
+        0%,100% { opacity: 0.5; }
+        50% { opacity: 1; }
+    }
+
+    /* MAIN TERMINAL */
+    .language-terminal {
+        background: rgba(5, 5, 20, 0.85);
+        backdrop-filter: blur(12px);
+        border: 1px solid rgba(255,0,230,0.6);
+        border-radius: 0 0 16px 16px;
+        overflow: hidden;
+        box-shadow: 0 20px 40px rgba(0,0,0,0.5), 0 0 20px rgba(255,0,230,0.2);
+    }
+    .terminal-header {
+        background: #080814;
+        padding: 0.8rem 1.2rem;
+        border-bottom: 1px solid #ff00e6;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 10px;
+    }
+    .terminal-dots { display: flex; gap: 8px; }
+    .dot { width: 12px; height: 12px; border-radius: 50%; }
+    .red { background: #ff5f56; }
+    .yellow { background: #ffbd2e; }
+    .green { background: #27c93f; }
+    .terminal-title {
+        font-family: 'Orbitron', monospace;
+        font-size: 0.85rem;
+        letter-spacing: 1px;
+        color: #ff00e6;
+    }
+    .terminal-command {
+        font-size: 0.7rem;
+        background: #00000060;
+        padding: 0.2rem 0.7rem;
+        border-radius: 6px;
+        color: #cc88ff;
+    }
+    .terminal-body { padding: 2rem; }
+
+    /* LANGUAGE HERO */
+    .language-hero {
+        display: grid;
+        grid-template-columns: auto 1fr;
+        gap: 2rem;
+        margin-bottom: 2.5rem;
+        padding-bottom: 1.5rem;
+        border-bottom: 1px solid #ff00e640;
+    }
+    .hero-image {
+        text-align: center;
+    }
+    .image-frame {
+        position: relative;
+        width: 200px;
+        height: 200px;
+        border-radius: 20px;
+        border: 2px solid #ff00e6;
+        overflow: hidden;
+        box-shadow: 0 0 20px rgba(255,0,230,0.3);
+    }
+    .category-img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+    .image-glow {
+        position: absolute;
+        top: -50%;
+        left: -50%;
+        width: 200%;
+        height: 200%;
+        background: radial-gradient(circle, rgba(255,0,230,0.2), transparent);
+        pointer-events: none;
+    }
+    .image-badge {
+        margin-top: 12px;
+        background: #0a0a2a;
+        padding: 0.3rem 0.8rem;
+        border-radius: 20px;
+        font-size: 0.65rem;
+        border: 1px solid #ff00e6;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+    }
+    .hero-info {
+        flex: 1;
+        display: flex;
+        align-items: center;
+    }
+    .info-terminal {
+        width: 100%;
+    }
+    .info-line {
+        display: flex;
+        align-items: baseline;
+        gap: 20px;
+        padding: 10px;
+        margin: 8px 0;
+        background: #0a0a1a60;
+        border-left: 3px solid #ff00e6;
+        flex-wrap: wrap;
+    }
+    .prompt {
+        font-weight: bold;
+        color: #ff66cc;
+        min-width: 160px;
+        font-size: 0.75rem;
+        font-family: 'Orbitron', monospace;
+    }
+    .value {
+        font-size: 0.95rem;
+        word-break: break-word;
+        flex: 1;
+    }
+    .neon-magenta { color: #ff00e6; text-shadow: 0 0 3px #ff00e6; }
+    .neon-cyan { color: #00f3ff; text-shadow: 0 0 3px cyan; }
+    .desc-text { color: #ddbbff; line-height: 1.4; }
+    .slug-text {
+        font-family: monospace;
+        color: #cc88ff;
+        font-size: 0.8rem;
+    }
+    .active-status {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+    .pulse-dot {
+        width: 8px;
+        height: 8px;
+        background: #00ff88;
+        border-radius: 50%;
+        display: inline-block;
+        animation: pulse 1s infinite;
+    }
+    @keyframes pulse {
+        0%,100% { opacity: 0.5; }
+        50% { opacity: 1; }
+    }
+
+    /* LANGUAGE GRID */
+    .subcategories-section {
+        margin: 2rem 0;
+    }
+    .section-header {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        margin-bottom: 1.5rem;
+        border-bottom: 1px solid #ff00e6;
+        padding-bottom: 8px;
+        flex-wrap: wrap;
+    }
+    .section-icon { font-size: 1.2rem; }
+    .section-title {
+        font-family: 'Orbitron', monospace;
+        color: #ff00e6;
+        letter-spacing: 1px;
+        font-size: 1rem;
+    }
+    .section-cmd {
+        font-size: 0.65rem;
+        background: #00000080;
+        padding: 0.2rem 0.6rem;
+        border-radius: 4px;
+        color: #cc88ff;
+    }
+    .section-count {
+        font-size: 0.7rem;
+        background: #ff00e620;
+        padding: 0.2rem 0.6rem;
+        border-radius: 20px;
+        color: #ff66cc;
+    }
+
+    .language-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+        gap: 1.5rem;
+    }
+    .language-card {
+        position: relative;
+        text-decoration: none;
+        color: inherit;
+        transition: 0.3s;
+    }
+    .lang-card-term {
+        background: #0a0a1a;
+        border: 1px solid #ff00e640;
+        border-radius: 12px;
+        overflow: hidden;
+        transition: 0.2s;
+        height: 100%;
+    }
+    .language-card:hover .lang-card-term {
+        border-color: #ff00e6;
+        transform: translateY(-5px);
+        box-shadow: 0 10px 20px rgba(255,0,230,0.2);
+    }
+    .card-header-term {
+        padding: 12px 16px;
+        border-bottom: 1px solid #ff00e640;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+    .lang-header {
+        background: linear-gradient(135deg, #0a0a2a, #050510);
+    }
+    .lang-code-badge {
+        background: #ff00e620;
+        padding: 0.2rem 0.6rem;
+        border-radius: 8px;
+        border: 1px solid #ff00e6;
+    }
+    .lang-code-sm {
+        font-family: 'Orbitron', monospace;
+        font-size: 0.7rem;
+        color: #ff66cc;
+        font-weight: bold;
+    }
+    .dir-name {
+        font-family: 'Orbitron', monospace;
+        font-size: 1rem;
+        color: #ff66cc;
+        font-weight: bold;
+        flex: 1;
+    }
+    .card-body-term {
+        padding: 12px 16px;
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+    }
+    .file-info {
+        display: flex;
+        justify-content: space-between;
+        font-size: 0.7rem;
+        padding: 4px 0;
+        border-bottom: 1px dotted #ff00e620;
+    }
+    .info-label {
+        color: #cc88ff;
+    }
+    .info-value {
+        color: #ddbbff;
+        font-family: monospace;
+    }
+    .language-type {
+        color: #ff66cc;
+    }
+    .difficulty {
+        color: #00ff88;
+    }
+    .card-footer-term {
+        padding: 10px 16px;
+        background: #050510;
+        border-top: 1px solid #ff00e640;
+        text-align: right;
+    }
+    .view-cmd {
+        font-size: 0.7rem;
+        color: #ff66cc;
+        font-family: 'Orbitron', monospace;
+    }
+    .language-card:hover .view-cmd {
+        text-shadow: 0 0 5px #ff00e6;
+    }
+
+    /* STATISTICS */
+    .lang-stats {
+        margin: 2rem 0;
+        padding: 1rem;
+        background: #05050f40;
+        border-radius: 12px;
+        border: 1px solid #ff00e620;
+    }
+    .stats-header {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin-bottom: 1rem;
+        padding-bottom: 6px;
+        border-bottom: 1px solid #ff00e640;
+    }
+    .stats-icon { font-size: 1.2rem; }
+    .stats-title {
+        font-family: 'Orbitron', monospace;
+        color: #ff66cc;
+        font-size: 0.8rem;
+    }
+    .stats-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+        gap: 1rem;
+    }
+    .stat-card {
+        text-align: center;
+        padding: 1rem;
+        background: #0a0a1a;
+        border-radius: 8px;
+        border: 1px solid #ff00e640;
+    }
+    .stat-value {
+        font-size: 2rem;
+        font-family: 'Orbitron', monospace;
+        color: #ff66cc;
+    }
+    .stat-label {
+        font-size: 0.65rem;
+        color: #cc88ff;
+        margin-top: 6px;
+    }
+
+    /* EMPTY STATE */
+    .empty-terminal-state {
+        text-align: center;
+        padding: 3rem;
+        background: #00000050;
+        border: 1px dashed #ff3366;
+        border-radius: 16px;
+    }
+    .error-code {
+        font-size: 2rem;
+        font-family: 'Orbitron', monospace;
+        color: #ff3366;
+    }
+    .error-icon { font-size: 3rem; margin: 1rem 0; }
+    .error-msg {
+        font-size: 1.2rem;
+        margin-bottom: 1rem;
+        color: #ffaa88;
+    }
+    .error-solution {
+        font-size: 0.8rem;
+        color: #00ff88;
+        background: #0a0a1a;
+        display: inline-block;
+        padding: 0.3rem 1rem;
+        border-radius: 20px;
+        font-family: monospace;
+    }
+    .error-hint {
+        margin-top: 1rem;
+        font-size: 0.65rem;
+        color: #6688aa;
+    }
+
+    /* NAVIGATION */
+    .nav-terminal {
+        margin-top: 2rem;
+        padding: 1rem;
+        background: #05050f40;
+        border-radius: 12px;
+        border: 1px solid #ff00e620;
+    }
+    .nav-title {
+        font-family: 'Orbitron', monospace;
+        font-size: 0.7rem;
+        color: #ff66cc;
+        margin-bottom: 12px;
+        letter-spacing: 2px;
+    }
+    .nav-buttons {
+        display: flex;
+        gap: 1rem;
+        flex-wrap: wrap;
+        justify-content: center;
+    }
+    .nav-cyber-btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 0.5rem 1.2rem;
+        background: #0a0a2a;
+        border: 1px solid #ff00e6;
+        border-radius: 40px;
+        color: #ff66cc;
+        text-decoration: none;
+        font-family: 'Orbitron', monospace;
+        font-size: 0.7rem;
+        cursor: pointer;
+        transition: 0.2s;
+    }
+    .nav-cyber-btn:hover {
+        background: #ff00e6;
+        color: black;
+        box-shadow: 0 0 12px #ff00e6;
+        transform: translateY(-2px);
+    }
+
+    .terminal-footer {
+        background: #030310;
+        padding: 0.8rem;
+        text-align: center;
+        font-size: 0.65rem;
+        border-top: 1px solid #ff00e640;
+        display: flex;
+        justify-content: center;
+        gap: 1rem;
+        flex-wrap: wrap;
+    }
+
+    @media (max-width: 768px) {
+        .terminal-body { padding: 1rem; }
+        .language-hero { grid-template-columns: 1fr; text-align: center; }
+        .hero-image { margin: 0 auto; }
+        .image-frame { width: 150px; height: 150px; margin: 0 auto; }
+        .info-line { flex-direction: column; gap: 5px; align-items: flex-start; }
+        .prompt { min-width: auto; }
+        .language-grid { grid-template-columns: 1fr; }
+        .stats-grid { grid-template-columns: 1fr; }
+        .nav-buttons { flex-direction: column; align-items: center; }
+    }
+</style>
+
+<script>
+    function updateSysTime() {
+        const now = new Date();
+        document.getElementById('sysTime').innerText = now.toLocaleTimeString('en-GB');
+    }
+    setInterval(updateSysTime, 1000);
+    updateSysTime();
+
+    // Random difficulty generator for demo
+    const difficulties = ['BEGINNER', 'INTERMEDIATE', 'ADVANCED', 'EXPERT', 'MASTER'];
+    document.querySelectorAll('.difficulty').forEach(elem => {
+        const randomDiff = difficulties[Math.floor(Math.random() * difficulties.length)];
+        elem.textContent = randomDiff;
+        if (randomDiff === 'BEGINNER') elem.style.color = '#00ff88';
+        else if (randomDiff === 'INTERMEDIATE') elem.style.color = '#00f3ff';
+        else if (randomDiff === 'ADVANCED') elem.style.color = '#ffaa44';
+        else if (randomDiff === 'EXPERT') elem.style.color = '#ff66cc';
+        else elem.style.color = '#ff3366';
+    });
+
+    function copyLanguageLink() {
+        const link = window.location.href;
+        navigator.clipboard.writeText(link).then(() => {
+            const btn = event.target.closest('.nav-cyber-btn');
+            const originalHTML = btn.innerHTML;
+            btn.innerHTML = '<span class="btn-icon">✅</span><span class="btn-text">COPIED!</span>';
+            setTimeout(() => {
+                btn.innerHTML = originalHTML;
+            }, 2000);
+        });
+    }
+</script>
+{% endblock %}

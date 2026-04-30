@@ -1,0 +1,579 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}📁 {{ category.name }} :: CATEGORY_TERMINAL {% endblock %}
+
+{% block content %}
+<div class="cyber-category-container">
+    <!-- SYSTEM STATUS BAR -->
+    <div class="sys-bar">
+        <div class="sys-host">ROOT@CATALOG:~$</div>
+        <div class="sys-time" id="sysTime">--:--:--</div>
+        <div class="sys-status">
+            <span class="led-cyan"></span> CATEGORY_MODE::BROWSE
+        </div>
+    </div>
+
+    <!-- MAIN CATEGORY TERMINAL -->
+    <div class="category-terminal">
+        <div class="terminal-header">
+            <div class="terminal-dots">
+                <span class="dot red"></span>
+                <span class="dot yellow"></span>
+                <span class="dot green"></span>
+            </div>
+            <div class="terminal-title">
+                <span class="category-icon">📂</span> CATEGORY::[{{ category.name|upper }}]
+            </div>
+            <div class="terminal-command">$> ls -la /categories/{{ category.slug }}/</div>
+        </div>
+
+        <div class="terminal-body">
+            <!-- CATEGORY HERO SECTION -->
+            <div class="category-hero">
+                <div class="hero-image">
+                    <div class="image-frame">
+                        <img src="{{ category.image.url }}" alt="{{ category.name }}" class="category-img">
+                        <div class="image-glow"></div>
+                    </div>
+                    <div class="image-badge">
+                        <span class="badge-icon">🖼️</span>
+                        <span class="badge-text">CATEGORY_COVER</span>
+                    </div>
+                </div>
+
+                <div class="hero-info">
+                    <div class="info-terminal">
+                        <div class="info-line">
+                            <span class="prompt">$> CATEGORY.NAME</span>
+                            <span class="value neon-cyan">{{ category.name }}</span>
+                        </div>
+                        <div class="info-line">
+                            <span class="prompt">$> CATEGORY.DESC</span>
+                            <span class="value desc-text">{{ category.description }}</span>
+                        </div>
+                        <div class="info-line">
+                            <span class="prompt">$> SUBCATEGORY.COUNT</span>
+                            <span class="value neon-green">
+                                {{ category.sub_categories.all|length }}
+                                {% if category.sub_categories.all|length == 1 %}ITEM{% else %}ITEMS{% endif %}
+                            </span>
+                        </div>
+                        <div class="info-line">
+                            <span class="prompt">$> CATEGORY.SLUG</span>
+                            <span class="value slug-text">{{ category.slug }}</span>
+                        </div>
+                         <div class="info-line">
+                            <span class="prompt">$> CATEGORY.VIEWS</span>
+                            <span class="value slug-text">{{ category.views }}</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SUBCATEGORIES GRID (TERMINAL OUTPUT) -->
+            <div class="subcategories-section">
+                <div class="section-header">
+                    <span class="section-icon">📁</span>
+                    <span class="section-title">SUBCATEGORIES.LIST</span>
+                    <span class="section-cmd">$> --subdirs</span>
+                    <span class="section-count">[{{ category.sub_categories.all|length }}]</span>
+                </div>
+
+                {% if category.sub_categories.all %}
+                <div class="subcategories-grid">
+                    {% for subc in category.sub_categories.all %}
+                    <a href="{% url 'SubCategoryDetail' slug=subc.slug %}" class="subcategory-card">
+                        <div class="card-terminal">
+                            <div class="card-header-term">
+                                <span class="dir-icon">📂</span>
+                                <span class="dir-name">{{ subc.name }}</span>
+                            </div>
+                            <div class="card-body-term">
+                                <div class="file-info">
+                                    <span class="info-label">TYPE:</span>
+                                    <span class="info-value">subcategory</span>
+                                </div>
+                                <div class="file-info">
+                                    <span class="info-label">SLUG:</span>
+                                    <span class="info-value">{{ subc.slug|truncatechars:20 }}</span>
+                                </div>
+                                <div class="file-info">
+                                    <span class="info-label">STATUS:</span>
+                                    <span class="info-value active-status">● ACTIVE</span>
+                                </div>
+                            </div>
+                            <div class="card-footer-term">
+                                <span class="view-cmd">[VIEW_DETAILS] ▶</span>
+                            </div>
+                        </div>
+                        <div class="card-glow"></div>
+                    </a>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <div class="empty-terminal-state">
+                    <div class="error-code">ERROR 404</div>
+                    <div class="error-icon">📭</div>
+                    <div class="error-msg">Hali subkategoriyalar mavjud emas</div>
+                    <div class="error-solution">$> mkdir /categories/{{ category.slug }}/subcategory</div>
+                    <div class="error-hint">[ADMIN: Add subcategories to continue]</div>
+                </div>
+                {% endif %}
+            </div>
+
+            <!-- QUICK NAVIGATION -->
+            <div class="nav-terminal">
+                <div class="nav-title">QUICK_ACCESS</div>
+                <div class="nav-buttons">
+                    <a href="{% url 'home' %}" class="nav-cyber-btn">
+                        <span class="btn-icon">⌂</span>
+                        <span class="btn-text">RETURN_HOME</span>
+                    </a>
+
+                    <button class="nav-cyber-btn" onclick="copyCategoryLink()">
+                        <span class="btn-icon">🔗</span>
+                        <span class="btn-text">SHARE_CATEGORY</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- FOOTER -->
+        <div class="terminal-footer">
+            <span>© CATEGORY_VIEWER_v1.0</span>
+            <span>•</span>
+            <span>🔍 BROWSE_MODE: ACTIVE</span>
+            <span>•</span>
+            <span>📡 CATALOG_UPDATED: {{ category.updated_at|date:"Y-m-d"|default:"recently" }}</span>
+        </div>
+    </div>
+</div>
+
+<!-- MAXIMAL CYBER CATEGORY STYLE -->
+<style>
+    @import url('https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Orbitron:wght@400;700;900&display=swap');
+
+    * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+    }
+
+    body {
+        background: radial-gradient(ellipse at 50% 30%, #0a0a1a, #020208);
+        font-family: 'Share Tech Mono', monospace;
+        color: #c0e0ff;
+        min-height: 100vh;
+    }
+
+    .cyber-category-container {
+        max-width: 1400px;
+        margin: 2rem auto;
+        padding: 1rem;
+    }
+
+    /* SYSTEM BAR */
+    .sys-bar {
+        background: #05050f;
+        border: 1px solid #00f3ff;
+        border-radius: 8px 8px 0 0;
+        padding: 0.8rem 1.5rem;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 1rem;
+        font-family: 'Orbitron', monospace;
+        font-size: 0.8rem;
+        box-shadow: 0 0 10px rgba(0,243,255,0.3);
+    }
+    .sys-host { color: #00ff88; text-shadow: 0 0 3px #00ff88; }
+    .sys-time { color: #00f3ff; letter-spacing: 2px; }
+    .led-cyan {
+        width: 10px;
+        height: 10px;
+        background: #00f3ff;
+        border-radius: 50%;
+        display: inline-block;
+        box-shadow: 0 0 5px #00f3ff;
+        animation: pulseCyan 1.5s infinite;
+        margin-right: 6px;
+    }
+    @keyframes pulseCyan {
+        0%,100% { opacity: 0.5; }
+        50% { opacity: 1; }
+    }
+
+    /* MAIN TERMINAL */
+    .category-terminal {
+        background: rgba(5, 5, 20, 0.85);
+        backdrop-filter: blur(12px);
+        border: 1px solid rgba(0, 243, 255, 0.6);
+        border-radius: 0 0 16px 16px;
+        overflow: hidden;
+        box-shadow: 0 20px 40px rgba(0,0,0,0.5), 0 0 20px rgba(0,243,255,0.2);
+    }
+    .terminal-header {
+        background: #080814;
+        padding: 0.8rem 1.2rem;
+        border-bottom: 1px solid #00f3ff;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 10px;
+    }
+    .terminal-dots { display: flex; gap: 8px; }
+    .dot { width: 12px; height: 12px; border-radius: 50%; }
+    .red { background: #ff5f56; }
+    .yellow { background: #ffbd2e; }
+    .green { background: #27c93f; }
+    .terminal-title {
+        font-family: 'Orbitron', monospace;
+        font-size: 0.85rem;
+        letter-spacing: 1px;
+        color: #00f3ff;
+    }
+    .terminal-command {
+        font-size: 0.7rem;
+        background: #00000060;
+        padding: 0.2rem 0.7rem;
+        border-radius: 6px;
+        color: #88aaff;
+    }
+    .terminal-body { padding: 2rem; }
+
+    /* CATEGORY HERO */
+    .category-hero {
+        display: grid;
+        grid-template-columns: auto 1fr;
+        gap: 2rem;
+        margin-bottom: 2.5rem;
+        padding-bottom: 1.5rem;
+        border-bottom: 1px solid #00f3ff40;
+    }
+    .hero-image {
+        text-align: center;
+    }
+    .image-frame {
+        position: relative;
+        width: 200px;
+        height: 200px;
+        border-radius: 16px;
+        border: 2px solid #00f3ff;
+        overflow: hidden;
+        box-shadow: 0 0 20px rgba(0,243,255,0.3);
+    }
+    .category-img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+    .image-glow {
+        position: absolute;
+        top: -50%;
+        left: -50%;
+        width: 200%;
+        height: 200%;
+        background: radial-gradient(circle, rgba(0,243,255,0.2), transparent);
+        pointer-events: none;
+    }
+    .image-badge {
+        margin-top: 12px;
+        background: #0a0a2a;
+        padding: 0.3rem 0.8rem;
+        border-radius: 20px;
+        font-size: 0.65rem;
+        border: 1px solid #00f3ff;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+    }
+    .hero-info {
+        flex: 1;
+        display: flex;
+        align-items: center;
+    }
+    .info-terminal {
+        width: 100%;
+    }
+    .info-line {
+        display: flex;
+        align-items: baseline;
+        gap: 20px;
+        padding: 10px;
+        margin: 8px 0;
+        background: #0a0a1a60;
+        border-left: 3px solid #00f3ff;
+        flex-wrap: wrap;
+    }
+    .prompt {
+        font-weight: bold;
+        color: #00ff88;
+        min-width: 160px;
+        font-size: 0.75rem;
+        font-family: 'Orbitron', monospace;
+    }
+    .value {
+        font-size: 0.95rem;
+        word-break: break-word;
+        flex: 1;
+    }
+    .neon-cyan { color: #00f3ff; text-shadow: 0 0 3px cyan; }
+    .neon-green { color: #00ff88; text-shadow: 0 0 3px #00ff88; }
+    .desc-text { color: #bbddff; line-height: 1.4; }
+    .slug-text {
+        font-family: monospace;
+        color: #88aaff;
+        font-size: 0.8rem;
+    }
+
+    /* SUBCATEGORIES SECTION */
+    .subcategories-section {
+        margin: 2rem 0;
+    }
+    .section-header {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        margin-bottom: 1.5rem;
+        border-bottom: 1px solid #00f3ff;
+        padding-bottom: 8px;
+        flex-wrap: wrap;
+    }
+    .section-icon { font-size: 1.2rem; }
+    .section-title {
+        font-family: 'Orbitron', monospace;
+        color: #00f3ff;
+        letter-spacing: 1px;
+        font-size: 1rem;
+    }
+    .section-cmd {
+        font-size: 0.65rem;
+        background: #00000080;
+        padding: 0.2rem 0.6rem;
+        border-radius: 4px;
+        color: #88aaff;
+    }
+    .section-count {
+        font-size: 0.7rem;
+        background: #00f3ff20;
+        padding: 0.2rem 0.6rem;
+        border-radius: 20px;
+        color: #00f3ff;
+    }
+
+    /* SUBCATEGORIES GRID */
+    .subcategories-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+        gap: 1.5rem;
+    }
+    .subcategory-card {
+        position: relative;
+        text-decoration: none;
+        color: inherit;
+        transition: 0.3s;
+    }
+    .card-terminal {
+        background: #0a0a1a;
+        border: 1px solid #00f3ff40;
+        border-radius: 12px;
+        overflow: hidden;
+        transition: 0.2s;
+        height: 100%;
+    }
+    .subcategory-card:hover .card-terminal {
+        border-color: #00f3ff;
+        transform: translateY(-5px);
+        box-shadow: 0 10px 20px rgba(0,243,255,0.2);
+    }
+    .card-header-term {
+        background: #050510;
+        padding: 12px 16px;
+        border-bottom: 1px solid #00f3ff40;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+    .dir-icon { font-size: 1.3rem; }
+    .dir-name {
+        font-family: 'Orbitron', monospace;
+        font-size: 1rem;
+        color: #00f3ff;
+        font-weight: bold;
+    }
+    .card-body-term {
+        padding: 12px 16px;
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+    }
+    .file-info {
+        display: flex;
+        justify-content: space-between;
+        font-size: 0.7rem;
+        padding: 4px 0;
+        border-bottom: 1px dotted #00f3ff20;
+    }
+    .info-label {
+        color: #88aaff;
+    }
+    .info-value {
+        color: #bbddff;
+        font-family: monospace;
+    }
+    .active-status {
+        color: #00ff88;
+    }
+    .card-footer-term {
+        padding: 10px 16px;
+        background: #050510;
+        border-top: 1px solid #00f3ff40;
+        text-align: right;
+    }
+    .view-cmd {
+        font-size: 0.7rem;
+        color: #00f3ff;
+        font-family: 'Orbitron', monospace;
+    }
+    .subcategory-card:hover .view-cmd {
+        text-shadow: 0 0 5px cyan;
+    }
+    .card-glow {
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        border-radius: 12px;
+        pointer-events: none;
+        transition: 0.3s;
+    }
+    .subcategory-card:hover .card-glow {
+        box-shadow: 0 0 15px rgba(0,243,255,0.3);
+    }
+
+    /* EMPTY STATE */
+    .empty-terminal-state {
+        text-align: center;
+        padding: 3rem;
+        background: #00000050;
+        border: 1px dashed #ff3366;
+        border-radius: 16px;
+    }
+    .error-code {
+        font-size: 2rem;
+        font-family: 'Orbitron', monospace;
+        color: #ff3366;
+    }
+    .error-icon { font-size: 3rem; margin: 1rem 0; }
+    .error-msg {
+        font-size: 1.2rem;
+        margin-bottom: 1rem;
+        color: #ffaa88;
+    }
+    .error-solution {
+        font-size: 0.8rem;
+        color: #00ff88;
+        background: #0a0a1a;
+        display: inline-block;
+        padding: 0.3rem 1rem;
+        border-radius: 20px;
+        font-family: monospace;
+    }
+    .error-hint {
+        margin-top: 1rem;
+        font-size: 0.65rem;
+        color: #6688aa;
+    }
+
+    /* QUICK NAVIGATION */
+    .nav-terminal {
+        margin-top: 2rem;
+        padding: 1rem;
+        background: #05050f40;
+        border-radius: 12px;
+        border: 1px solid #00f3ff20;
+    }
+    .nav-title {
+        font-family: 'Orbitron', monospace;
+        font-size: 0.7rem;
+        color: #00f3ff;
+        margin-bottom: 12px;
+        letter-spacing: 2px;
+    }
+    .nav-buttons {
+        display: flex;
+        gap: 1rem;
+        flex-wrap: wrap;
+        justify-content: center;
+    }
+    .nav-cyber-btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 0.5rem 1.2rem;
+        background: #0a0a2a;
+        border: 1px solid #00f3ff;
+        border-radius: 40px;
+        color: #00f3ff;
+        text-decoration: none;
+        font-family: 'Orbitron', monospace;
+        font-size: 0.7rem;
+        cursor: pointer;
+        transition: 0.2s;
+    }
+    .nav-cyber-btn:hover {
+        background: #00f3ff;
+        color: black;
+        box-shadow: 0 0 12px cyan;
+        transform: translateY(-2px);
+    }
+
+    .terminal-footer {
+        background: #030310;
+        padding: 0.8rem;
+        text-align: center;
+        font-size: 0.65rem;
+        border-top: 1px solid #00f3ff40;
+        display: flex;
+        justify-content: center;
+        gap: 1rem;
+        flex-wrap: wrap;
+    }
+
+    @media (max-width: 768px) {
+        .terminal-body { padding: 1rem; }
+        .category-hero { grid-template-columns: 1fr; text-align: center; }
+        .hero-image { margin: 0 auto; }
+        .image-frame { width: 150px; height: 150px; margin: 0 auto; }
+        .info-line { flex-direction: column; gap: 5px; align-items: flex-start; }
+        .prompt { min-width: auto; }
+        .subcategories-grid { grid-template-columns: 1fr; }
+        .nav-buttons { flex-direction: column; align-items: center; }
+    }
+</style>
+
+<script>
+    function updateSysTime() {
+        const now = new Date();
+        document.getElementById('sysTime').innerText = now.toLocaleTimeString('en-GB');
+    }
+    setInterval(updateSysTime, 1000);
+    updateSysTime();
+
+    function copyCategoryLink() {
+        const link = window.location.href;
+        navigator.clipboard.writeText(link).then(() => {
+            const btn = event.target.closest('.nav-cyber-btn');
+            const originalText = btn.innerHTML;
+            btn.innerHTML = '<span class="btn-icon">✅</span><span class="btn-text">COPIED!</span>';
+            setTimeout(() => {
+                btn.innerHTML = originalText;
+            }, 2000);
+        });
+    }
+</script>
+{% endblock %}

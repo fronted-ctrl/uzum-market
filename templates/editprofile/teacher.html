@@ -1,0 +1,603 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}⚡ EDIT_USER::TERMINAL ⚡{% endblock %}
+
+{% block content %}
+<div class="cyber-edit-container">
+    <!-- SYSTEM STATUS BAR -->
+    <div class="sys-bar">
+        <div class="sys-host">ROOT@EDITOR:~$</div>
+        <div class="sys-time" id="sysTime">--:--:--</div>
+        <div class="sys-status">
+            <span class="led-green"></span> EDIT_MODE::ACTIVE
+        </div>
+    </div>
+
+    <!-- MAIN FORM TERMINAL -->
+    <div class="form-terminal">
+        <div class="terminal-header">
+            <div class="terminal-dots">
+                <span class="dot red"></span>
+                <span class="dot yellow"></span>
+                <span class="dot green"></span>
+            </div>
+            <div class="terminal-title">
+                <span class="edit-icon">✎</span> USER_EDITOR::[UPDATE_PROFILE]
+            </div>
+            <div class="terminal-command">$> vim /etc/user/{{ user.username }}/config</div>
+        </div>
+
+        <form method="POST" enctype="multipart/form-data" class="terminal-form">
+            {% csrf_token %}
+
+            <!-- BASIC INFO SECTION -->
+            <div class="form-section">
+                <div class="section-header">
+                    <span class="section-icon">📋</span>
+                    <span class="section-title">BASIC_INFO.SYS</span>
+                    <span class="section-cmd">$> --edit basic</span>
+                </div>
+
+                <div class="input-group">
+                    <label class="input-label">
+                        <span class="label-prompt">$> USER.NAME</span>
+                        <span class="label-arrow">▶</span>
+                    </label>
+                    <input type="text" name="name" value="{{ user.name }}" placeholder="Ism" class="cyber-input" required>
+                    <div class="input-hint">[REQUIRED] Full name field</div>
+                </div>
+
+                <div class="input-group">
+                    <label class="input-label">
+                        <span class="label-prompt">$> USER.LOGIN</span>
+                        <span class="label-arrow">▶</span>
+                    </label>
+                    <input type="text" name="username" value="{{ user.username }}" placeholder="Username" class="cyber-input" required>
+                    <div class="input-hint">[UNIQUE] Login credential</div>
+                </div>
+
+                <div class="input-group">
+                    <label class="input-label">
+                        <span class="label-prompt">$> USER.EMAIL</span>
+                        <span class="label-arrow">▶</span>
+                    </label>
+                    <input type="email" name="email" value="{{ user.email }}" placeholder="Email" class="cyber-input" required>
+                    <div class="input-hint">[VERIFIED] Email address</div>
+                </div>
+
+                <div class="input-group">
+                    <label class="input-label">
+                        <span class="label-prompt">$> USER.PASSWD</span>
+                        <span class="label-arrow">▶</span>
+                    </label>
+                    <input type="password" name="password" placeholder="•••••••• (faqat o'zgartirmoqchi bo'lsangiz)" class="cyber-input">
+                    <div class="input-hint warning">[OPTIONAL] Leave empty to keep current password</div>
+                </div>
+            </div>
+
+            <!-- IMAGE UPLOAD SECTION -->
+            <div class="form-section">
+                <div class="section-header">
+                    <span class="section-icon">🖼️</span>
+                    <span class="section-title">AVATAR.MEDIA</span>
+                    <span class="section-cmd">$> --upload image</span>
+                </div>
+
+                <div class="image-area">
+                    {% if user.image %}
+                    <div class="current-avatar">
+                        <div class="avatar-preview">
+                            <img src="{{ user.image.url }}" alt="Current avatar" class="preview-img">
+                            <div class="avatar-overlay">CURRENT</div>
+                        </div>
+                        <div class="avatar-info">
+                            <span class="file-status">✅ FILE_EXISTS</span>
+                            <span class="file-path">{{ user.image.name|truncatechars:30 }}</span>
+                        </div>
+                    </div>
+                    {% else %}
+                    <div class="no-avatar">
+                        <span class="no-avatar-icon">👤</span>
+                        <span class="no-avatar-text">[NULL] No avatar uploaded</span>
+                    </div>
+                    {% endif %}
+
+                    <div class="upload-area">
+                        <label class="upload-label">
+                            <input type="file" name="image" accept="image/*" class="cyber-file-input">
+                            <span class="upload-btn">
+                                <span class="btn-icon">📤</span> SELECT_IMAGE.exe
+                            </span>
+                        </label>
+                        <div class="input-hint">[SUPPORTED] JPG, PNG, GIF — max 5MB</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- LANGUAGES SECTION (CHECKBOX MATRIX) -->
+            <div class="form-section">
+                <div class="section-header">
+                    <span class="section-icon">🌐</span>
+                    <span class="section-title">LANGUAGES.MATRIX</span>
+                    <span class="section-cmd">$> --multiselect languages</span>
+                </div>
+
+                <div class="checkbox-grid">
+                    {% for language in languages %}
+                    <label class="cyber-checkbox">
+                        {% if language in selected_languages %}
+                        <input type="checkbox" name="language" value="{{ language.id }}" checked>
+                        {% else %}
+                        <input type="checkbox" name="language" value="{{ language.id }}">
+                        {% endif %}
+                        <span class="checkmark"></span>
+                        <span class="checkbox-label">
+                            <span class="lang-code">{{ language.name|slice:":3"|upper }}</span>
+                            {{ language.name }}
+                        </span>
+                    </label>
+                    {% endfor %}
+                </div>
+                <div class="input-hint">[MULTI] Select all that apply</div>
+            </div>
+
+            <!-- SKILLS SECTION (CHECKBOX MATRIX) -->
+            <div class="form-section">
+                <div class="section-header">
+                    <span class="section-icon">⚙️</span>
+                    <span class="section-title">SKILLS.ARRAY</span>
+                    <span class="section-cmd">$> --check skills</span>
+                </div>
+
+                <div class="checkbox-grid">
+                    {% for skill in skills %}
+                    <label class="cyber-checkbox skill-check">
+                        {% if skill in selected_skills %}
+                        <input type="checkbox" name="skill" value="{{ skill.id }}" checked>
+                        {% else %}
+                        <input type="checkbox" name="skill" value="{{ skill.id }}">
+                        {% endif %}
+                        <span class="checkmark"></span>
+                        <span class="checkbox-label">
+                            <span class="skill-icon">🔧</span>
+                            {{ skill.name }}
+                        </span>
+                    </label>
+                    {% endfor %}
+                </div>
+                <div class="input-hint">[SKILLS] Professional competencies</div>
+            </div>
+
+            <!-- ACTION BUTTONS -->
+            <div class="action-bar">
+                <button type="submit" class="cyber-submit">
+                    <span class="btn-prompt">💾</span> SAVE_CHANGES.exe
+                    <span class="btn-arrow">▶</span>
+                </button>
+                <a href="{% url 'profile' %}" class="cyber-cancel">
+                    <span class="btn-prompt">⨯</span> CANCEL_EDIT
+                </a>
+            </div>
+        </form>
+
+        <!-- FOOTER -->
+        <div class="terminal-footer">
+            <span>⚠️ WARNING: Changes will be applied immediately</span>
+            <span>•</span>
+            <span>ENCRYPTED TRANSFER 🔐</span>
+        </div>
+    </div>
+</div>
+
+<!-- MAXIMAL CYBER STYLE -->
+<style>
+    @import url('https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Orbitron:wght@400;700;900&display=swap');
+
+    * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+    }
+
+    body {
+        background: radial-gradient(ellipse at 20% 30%, #0a0a1a, #020208);
+        font-family: 'Share Tech Mono', monospace;
+        color: #c0e0ff;
+        min-height: 100vh;
+    }
+
+    .cyber-edit-container {
+        max-width: 1200px;
+        margin: 2rem auto;
+        padding: 1rem;
+    }
+
+    /* SYSTEM BAR */
+    .sys-bar {
+        background: #05050f;
+        border: 1px solid #00f3ff;
+        border-radius: 8px 8px 0 0;
+        padding: 0.8rem 1.5rem;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 1rem;
+        font-family: 'Orbitron', monospace;
+        font-size: 0.8rem;
+        box-shadow: 0 0 10px rgba(0,243,255,0.3);
+    }
+    .sys-host { color: #00ff88; text-shadow: 0 0 3px #00ff88; }
+    .sys-time { color: #00f3ff; letter-spacing: 2px; }
+    .led-green {
+        width: 10px;
+        height: 10px;
+        background: #00ff88;
+        border-radius: 50%;
+        display: inline-block;
+        box-shadow: 0 0 5px #00ff88;
+        animation: pulseGreen 1.5s infinite;
+        margin-right: 6px;
+    }
+    @keyframes pulseGreen {
+        0%,100% { opacity: 0.5; }
+        50% { opacity: 1; }
+    }
+
+    /* MAIN FORM TERMINAL */
+    .form-terminal {
+        background: rgba(5, 5, 20, 0.85);
+        backdrop-filter: blur(12px);
+        border: 1px solid rgba(0, 243, 255, 0.6);
+        border-radius: 0 0 16px 16px;
+        overflow: hidden;
+        box-shadow: 0 20px 40px rgba(0,0,0,0.5), 0 0 20px rgba(0,243,255,0.2);
+    }
+    .terminal-header {
+        background: #080814;
+        padding: 0.8rem 1.2rem;
+        border-bottom: 1px solid #00f3ff;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 10px;
+    }
+    .terminal-dots { display: flex; gap: 8px; }
+    .dot { width: 12px; height: 12px; border-radius: 50%; }
+    .red { background: #ff5f56; }
+    .yellow { background: #ffbd2e; }
+    .green { background: #27c93f; }
+    .terminal-title {
+        font-family: 'Orbitron', monospace;
+        font-size: 0.85rem;
+        letter-spacing: 1px;
+        color: #00f3ff;
+    }
+    .terminal-command {
+        font-size: 0.7rem;
+        background: #00000060;
+        padding: 0.2rem 0.7rem;
+        border-radius: 6px;
+        color: #88aaff;
+    }
+    .terminal-form { padding: 2rem; }
+
+    /* FORM SECTIONS */
+    .form-section {
+        margin-bottom: 2rem;
+        padding: 1.2rem;
+        background: #05050f40;
+        border: 1px solid #00f3ff20;
+        border-radius: 12px;
+        transition: 0.2s;
+    }
+    .form-section:hover {
+        border-color: #00f3ff60;
+        box-shadow: 0 0 15px rgba(0,243,255,0.1);
+    }
+    .section-header {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        margin-bottom: 1.5rem;
+        border-bottom: 1px dashed #00f3ff;
+        padding-bottom: 8px;
+    }
+    .section-icon { font-size: 1.3rem; }
+    .section-title {
+        font-family: 'Orbitron', monospace;
+        color: #00f3ff;
+        letter-spacing: 1px;
+        font-size: 1rem;
+    }
+    .section-cmd {
+        font-size: 0.65rem;
+        background: #00000080;
+        padding: 0.2rem 0.6rem;
+        border-radius: 4px;
+        color: #88aaff;
+    }
+
+    /* INPUT GROUPS */
+    .input-group {
+        margin-bottom: 1.2rem;
+    }
+    .input-label {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        margin-bottom: 6px;
+        font-size: 0.75rem;
+        color: #00ff88;
+    }
+    .label-prompt {
+        font-family: 'Orbitron', monospace;
+    }
+    .label-arrow {
+        color: #00f3ff;
+    }
+    .cyber-input {
+        width: 100%;
+        background: #0a0a1a;
+        border: 1px solid #00f3ff40;
+        border-radius: 8px;
+        padding: 10px 14px;
+        color: #00f3ff;
+        font-family: 'Share Tech Mono', monospace;
+        font-size: 0.9rem;
+        transition: 0.2s;
+    }
+    .cyber-input:focus {
+        outline: none;
+        border-color: #00ff88;
+        box-shadow: 0 0 10px #00ff8850;
+        background: #0f0f2a;
+    }
+    .cyber-input::placeholder {
+        color: #4466aa;
+    }
+    .input-hint {
+        font-size: 0.65rem;
+        color: #6688aa;
+        margin-top: 4px;
+        margin-left: 8px;
+    }
+    .warning {
+        color: #ffaa44;
+    }
+
+    /* IMAGE AREA */
+    .image-area {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 1.5rem;
+        align-items: center;
+    }
+    .current-avatar {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        background: #0a0a1a;
+        padding: 0.8rem;
+        border-radius: 12px;
+        border: 1px solid #00ff8840;
+    }
+    .avatar-preview {
+        position: relative;
+        width: 80px;
+        height: 80px;
+        border-radius: 12px;
+        overflow: hidden;
+        border: 2px solid #00f3ff;
+    }
+    .preview-img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+    .avatar-overlay {
+        position: absolute;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        background: #00ff88;
+        color: black;
+        font-size: 0.6rem;
+        text-align: center;
+        font-weight: bold;
+    }
+    .avatar-info {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+    }
+    .file-status {
+        font-size: 0.7rem;
+        color: #00ff88;
+    }
+    .file-path {
+        font-size: 0.65rem;
+        color: #88aaff;
+    }
+    .no-avatar {
+        display: flex;
+        align-items: center;
+        gap: 0.8rem;
+        background: #0a0a1a;
+        padding: 0.8rem 1.2rem;
+        border-radius: 12px;
+        border: 1px dashed #ff3366;
+    }
+    .upload-area {
+        flex: 1;
+    }
+    .upload-label {
+        cursor: pointer;
+    }
+    .cyber-file-input {
+        display: none;
+    }
+    .upload-btn {
+        display: inline-block;
+        background: #0a0a2a;
+        border: 1px solid #00f3ff;
+        border-radius: 40px;
+        padding: 0.6rem 1.2rem;
+        font-family: 'Orbitron', monospace;
+        font-size: 0.8rem;
+        color: #00f3ff;
+        cursor: pointer;
+        transition: 0.2s;
+    }
+    .upload-btn:hover {
+        background: #00f3ff;
+        color: black;
+        box-shadow: 0 0 10px cyan;
+    }
+
+    /* CHECKBOX GRID */
+    .checkbox-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+        gap: 0.8rem;
+        margin-top: 0.5rem;
+    }
+    .cyber-checkbox {
+        display: flex;
+        align-items: center;
+        position: relative;
+        padding-left: 32px;
+        cursor: pointer;
+        font-size: 0.85rem;
+        user-select: none;
+        color: #ccddff;
+    }
+    .cyber-checkbox input {
+        position: absolute;
+        opacity: 0;
+        cursor: pointer;
+        height: 0;
+        width: 0;
+    }
+    .checkmark {
+        position: absolute;
+        left: 0;
+        height: 20px;
+        width: 20px;
+        background-color: #0a0a1a;
+        border: 1px solid #00f3ff;
+        border-radius: 4px;
+    }
+    .cyber-checkbox:hover input ~ .checkmark {
+        background-color: #1a1a3a;
+        box-shadow: 0 0 5px cyan;
+    }
+    .cyber-checkbox input:checked ~ .checkmark {
+        background-color: #00f3ff;
+        box-shadow: 0 0 8px cyan;
+    }
+    .checkmark:after {
+        content: "";
+        position: absolute;
+        display: none;
+    }
+    .cyber-checkbox input:checked ~ .checkmark:after {
+        display: block;
+    }
+    .cyber-checkbox .checkmark:after {
+        left: 6px;
+        top: 2px;
+        width: 5px;
+        height: 10px;
+        border: solid black;
+        border-width: 0 2px 2px 0;
+        transform: rotate(45deg);
+    }
+    .checkbox-label {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+    }
+    .lang-code {
+        font-size: 0.7rem;
+        background: #00f3ff20;
+        padding: 0.1rem 0.4rem;
+        border-radius: 4px;
+    }
+    .skill-icon {
+        font-size: 0.8rem;
+    }
+
+    /* ACTION BUTTONS */
+    .action-bar {
+        display: flex;
+        gap: 1rem;
+        justify-content: center;
+        margin-top: 2rem;
+        padding-top: 1rem;
+        border-top: 1px solid #00f3ff40;
+    }
+    .cyber-submit, .cyber-cancel {
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        padding: 0.8rem 1.8rem;
+        border: none;
+        border-radius: 40px;
+        font-family: 'Orbitron', monospace;
+        font-weight: bold;
+        font-size: 0.85rem;
+        cursor: pointer;
+        transition: 0.2s;
+        text-decoration: none;
+    }
+    .cyber-submit {
+        background: #00ff8820;
+        border: 1px solid #00ff88;
+        color: #00ff88;
+    }
+    .cyber-submit:hover {
+        background: #00ff88;
+        color: black;
+        box-shadow: 0 0 20px #00ff88;
+        transform: translateY(-2px);
+    }
+    .cyber-cancel {
+        background: #ff336620;
+        border: 1px solid #ff3366;
+        color: #ff99aa;
+    }
+    .cyber-cancel:hover {
+        background: #ff3366;
+        color: black;
+        box-shadow: 0 0 15px #ff3366;
+    }
+
+    .terminal-footer {
+        background: #030310;
+        padding: 0.8rem;
+        text-align: center;
+        font-size: 0.65rem;
+        border-top: 1px solid #00f3ff40;
+    }
+
+    @media (max-width: 768px) {
+        .terminal-form { padding: 1rem; }
+        .checkbox-grid { grid-template-columns: 1fr; }
+        .image-area { flex-direction: column; align-items: flex-start; }
+        .action-bar { flex-direction: column; }
+        .cyber-submit, .cyber-cancel { justify-content: center; }
+    }
+</style>
+
+<script>
+    function updateSysTime() {
+        const now = new Date();
+        document.getElementById('sysTime').innerText = now.toLocaleTimeString('en-GB') + ' UTC';
+    }
+    setInterval(updateSysTime, 1000);
+    updateSysTime();
+</script>
+{% endblock %}

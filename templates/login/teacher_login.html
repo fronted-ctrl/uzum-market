@@ -1,0 +1,474 @@
+{% extends 'base.html' %}
+
+{% block title %}Login Teacher - NameWebsite{% endblock %}
+
+{% block content %}
+<style>
+    @import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Orbitron:wght@400;700;900&display=swap');
+
+    * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+    }
+
+    body {
+        background: radial-gradient(ellipse at 20% 20%, #0c0c22 0%, #010108 70%);
+        font-family: 'JetBrains Mono', monospace;
+        min-height: 100vh;
+        position: relative;
+        overflow-x: hidden;
+    }
+
+    /* Animated background grid */
+    body::before {
+        content: '';
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background:
+            linear-gradient(rgba(0, 243, 255, 0.08) 1px, transparent 1px),
+            linear-gradient(90deg, rgba(0, 243, 255, 0.08) 1px, transparent 1px);
+        background-size: 40px 40px;
+        animation: gridMove 20s linear infinite;
+        pointer-events: none;
+    }
+
+    @keyframes gridMove {
+        0% { transform: translate(0, 0); }
+        100% { transform: translate(40px, 40px); }
+    }
+
+    /* Floating particles */
+    body::after {
+        content: '';
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: radial-gradient(circle at 20% 40%, rgba(0, 243, 255, 0.05) 0%, transparent 50%);
+        pointer-events: none;
+    }
+
+    .login-container {
+        max-width: 450px;
+        margin: 5rem auto;
+        background: rgba(10, 10, 30, 0.92);
+        backdrop-filter: blur(10px);
+        border-radius: 16px;
+        padding: 2.5rem;
+        border: 1px solid #ff00e6;
+        box-shadow: 0 0 30px rgba(255, 0, 230, 0.3), 0 0 60px rgba(0, 243, 255, 0.1);
+        position: relative;
+        transition: transform 0.3s, box-shadow 0.3s;
+    }
+
+    .login-container:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 0 40px rgba(255, 0, 230, 0.4), 0 0 80px rgba(0, 243, 255, 0.2);
+    }
+
+    /* Glowing border animation */
+    .login-container::before {
+        content: '';
+        position: absolute;
+        top: -2px;
+        left: -2px;
+        right: -2px;
+        bottom: -2px;
+        background: linear-gradient(45deg, #ff00e6, #00f3ff, #ff00e6, #00ff88);
+        border-radius: 18px;
+        z-index: -1;
+        opacity: 0;
+        transition: opacity 0.3s;
+    }
+
+    .login-container:hover::before {
+        opacity: 0.5;
+        animation: borderGlow 3s linear infinite;
+    }
+
+    @keyframes borderGlow {
+        0% { filter: blur(0px); }
+        50% { filter: blur(5px); }
+        100% { filter: blur(0px); }
+    }
+
+    .terminal-header {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin-bottom: 2rem;
+        padding-bottom: 1rem;
+        border-bottom: 1px solid rgba(255, 0, 230, 0.3);
+    }
+
+    .terminal-dots {
+        display: flex;
+        gap: 8px;
+    }
+
+    .dot {
+        width: 12px;
+        height: 12px;
+        border-radius: 50%;
+        transition: all 0.3s;
+    }
+
+    .dot.red { background: #ff5f56; }
+    .dot.yellow { background: #ffbd2e; }
+    .dot.green { background: #27c93f; }
+
+    .terminal-dots:hover .dot {
+        filter: brightness(1.2);
+        transform: scale(1.1);
+    }
+
+    .terminal-title {
+        flex: 1;
+        font-size: 0.75rem;
+        letter-spacing: 2px;
+        color: #ff00e6;
+        font-family: 'Orbitron', monospace;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+
+    .pulse-led {
+        width: 8px;
+        height: 8px;
+        background: #ff3366;
+        border-radius: 50%;
+        animation: pulse 1.5s infinite;
+        box-shadow: 0 0 5px #ff3366;
+    }
+
+    @keyframes pulse {
+        0%, 100% { opacity: 0.3; transform: scale(1); }
+        50% { opacity: 1; transform: scale(1.2); }
+    }
+
+    .terminal-path {
+        font-size: 0.6rem;
+        color: #667788;
+        background: rgba(0, 0, 0, 0.4);
+        padding: 4px 10px;
+        border-radius: 6px;
+        font-family: monospace;
+    }
+
+    .ascii-art {
+        text-align: center;
+        font-size: 0.5rem;
+        color: #ff00e6;
+        margin-bottom: 1.5rem;
+        opacity: 0.5;
+        font-family: monospace;
+        white-space: pre;
+    }
+
+    h2 {
+        text-align: center;
+        color: #ff00e6;
+        font-family: 'Orbitron', monospace;
+        font-size: 1.3rem;
+        letter-spacing: 3px;
+        margin-bottom: 2rem;
+        text-shadow: 0 0 10px rgba(255, 0, 230, 0.5);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+    }
+
+    h2::before {
+        content: '>';
+        animation: blinkText 1s step-end infinite;
+    }
+
+    @keyframes blinkText {
+        0%, 100% { opacity: 1; }
+        50% { opacity: 0; }
+    }
+
+    .input-group {
+        margin-bottom: 1.5rem;
+        position: relative;
+    }
+
+    .input-group label {
+        display: block;
+        margin-bottom: 0.5rem;
+        color: #00f3ff;
+        font-size: 0.7rem;
+        letter-spacing: 2px;
+        text-transform: uppercase;
+    }
+
+    .input-group input {
+        width: 100%;
+        padding: 12px 15px;
+        background: #03030f;
+        border: 1px solid #ff00e6;
+        border-radius: 6px;
+        color: #c8ddf0;
+        font-family: 'JetBrains Mono', monospace;
+        font-size: 0.9rem;
+        transition: all 0.3s;
+    }
+
+    .input-group input:focus {
+        outline: none;
+        border-color: #00f3ff;
+        box-shadow: 0 0 15px rgba(0, 243, 255, 0.3);
+        background: #050518;
+    }
+
+    .input-group input::placeholder {
+        color: #445566;
+        font-size: 0.8rem;
+    }
+
+    .input-group.highlight {
+        animation: inputGlow 0.3s ease;
+    }
+
+    @keyframes inputGlow {
+        0% { transform: translateX(0); }
+        25% { transform: translateX(5px); }
+        75% { transform: translateX(-5px); }
+        100% { transform: translateX(0); }
+    }
+
+    button {
+        width: 100%;
+        padding: 14px;
+        background: linear-gradient(135deg, #ff00e6, #ff3366);
+        color: #fff;
+        border: none;
+        border-radius: 6px;
+        font-family: 'Orbitron', monospace;
+        font-size: 0.9rem;
+        font-weight: bold;
+        letter-spacing: 2px;
+        cursor: pointer;
+        transition: all 0.3s;
+        margin-top: 1rem;
+        position: relative;
+        overflow: hidden;
+    }
+
+    button::before {
+        content: '';
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        width: 0;
+        height: 0;
+        border-radius: 50%;
+        background: rgba(255, 255, 255, 0.3);
+        transform: translate(-50%, -50%);
+        transition: width 0.6s, height 0.6s;
+    }
+
+    button:hover::before {
+        width: 300px;
+        height: 300px;
+    }
+
+    button:hover {
+        transform: scale(1.02);
+        box-shadow: 0 0 20px rgba(255, 0, 230, 0.5);
+    }
+
+    button:active {
+        transform: scale(0.98);
+    }
+
+    .messages {
+        margin-bottom: 1.5rem;
+    }
+
+    .error, .success {
+        padding: 12px;
+        border-radius: 6px;
+        text-align: center;
+        font-size: 0.8rem;
+        font-family: 'JetBrains Mono', monospace;
+        animation: slideIn 0.3s ease;
+    }
+
+    @keyframes slideIn {
+        from {
+            opacity: 0;
+            transform: translateY(-10px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    .error {
+        background: rgba(255, 51, 102, 0.15);
+        border-left: 3px solid #ff3366;
+        color: #ff6699;
+    }
+
+    .success {
+        background: rgba(0, 255, 136, 0.15);
+        border-left: 3px solid #00ff88;
+        color: #00ff88;
+    }
+
+    .register-link {
+        text-align: center;
+        margin-top: 1.5rem;
+        padding-top: 1rem;
+        border-top: 1px solid rgba(255, 0, 230, 0.2);
+    }
+
+    .register-link a {
+        color: #00f3ff;
+        text-decoration: none;
+        font-size: 0.8rem;
+        transition: color 0.3s;
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+    }
+
+    .register-link a:hover {
+        color: #ff00e6;
+        text-shadow: 0 0 5px rgba(255, 0, 230, 0.5);
+        transform: translateX(5px);
+    }
+
+    /* Responsive */
+    @media (max-width: 600px) {
+        .login-container {
+            margin: 2rem 1.5rem;
+            padding: 1.5rem;
+        }
+
+        h2 {
+            font-size: 1.1rem;
+        }
+
+        .input-group input {
+            padding: 10px 12px;
+            font-size: 0.85rem;
+        }
+
+        button {
+            padding: 12px;
+            font-size: 0.85rem;
+        }
+
+        .ascii-art {
+            font-size: 0.4rem;
+        }
+    }
+</style>
+
+<div class="login-container">
+    <div class="terminal-header">
+        <div class="terminal-dots">
+            <div class="dot red"></div>
+            <div class="dot yellow"></div>
+            <div class="dot green"></div>
+        </div>
+        <div class="terminal-title">
+            <span class="pulse-led"></span>
+            <span>TEACHER_LOGIN.sh --auth</span>
+        </div>
+        <div class="terminal-path">~/teacher/login</div>
+    </div>
+
+    <div class="ascii-art">
+        ╔════════════════════════════════════╗
+        ║     👨‍🏫 TEACHER ACCESS v3.1 👨‍🏫     ║
+        ╚════════════════════════════════════╝
+    </div>
+
+    <h2>TEACHER LOGIN</h2>
+
+    {% if messages %}
+        <div class="messages">
+            {% for message in messages %}
+                <div class="{% if message.tags == 'error' %}error{% else %}success{% endif %}">
+                    {% if message.tags == 'error' %}⚠️{% else %}✓{% endif %} {{ message }}
+                </div>
+            {% endfor %}
+        </div>
+    {% endif %}
+
+    <form method="post" id="loginForm">
+        {% csrf_token %}
+
+        <div class="input-group">
+            <label>👨‍🏫 USERNAME</label>
+            <input type="text" name="username" placeholder="teacher_username" required autocomplete="off">
+        </div>
+
+        <div class="input-group">
+            <label>🔒 PASSWORD</label>
+            <input type="password" name="password" placeholder="••••••••" required>
+        </div>
+
+        <button type="submit" id="loginBtn">
+            <span>▶</span> LOGIN
+        </button>
+    </form>
+
+    <div class="register-link">
+        <a href="{% url 'RegisterTeacher' %}">
+            ⤒ DON'T HAVE AN ACCOUNT? REGISTER →
+        </a>
+    </div>
+</div>
+
+<script>
+    // Add input focus effects
+    const inputs = document.querySelectorAll('.input-group input');
+    inputs.forEach(input => {
+        input.addEventListener('focus', function() {
+            this.parentElement.classList.add('highlight');
+            setTimeout(() => {
+                this.parentElement.classList.remove('highlight');
+            }, 300);
+        });
+    });
+
+    // Form submit loading state
+    const form = document.getElementById('loginForm');
+    const btn = document.getElementById('loginBtn');
+
+    if (form) {
+        form.addEventListener('submit', function() {
+            if (btn) {
+                btn.classList.add('loading');
+                btn.innerHTML = '<span>⏳</span> AUTHENTICATING...';
+            }
+        });
+    }
+
+    // Auto focus on first input
+    if (inputs[0]) {
+        inputs[0].focus();
+    }
+</script>
+
+<style>
+    /* Loading button style */
+    button.loading {
+        opacity: 0.7;
+        cursor: not-allowed;
+    }
+</style>
+
+{% endblock %}

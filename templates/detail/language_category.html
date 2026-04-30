@@ -1,0 +1,744 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}📚 {{ category.name }} :: COURSE_CATALOG {% endblock %}
+
+{% block content %}
+<div class="cyber-course-container">
+    <!-- SYSTEM STATUS BAR -->
+    <div class="sys-bar">
+        <div class="sys-host">COURSE@CATALOG:~$</div>
+        <div class="sys-time" id="sysTime">--:--:--</div>
+        <div class="sys-status">
+            <span class="led-gold"></span> COURSE_MODE::BROWSE
+        </div>
+    </div>
+
+    <!-- MAIN COURSE TERMINAL -->
+    <div class="course-terminal">
+        <div class="terminal-header">
+            <div class="terminal-dots">
+                <span class="dot red"></span>
+                <span class="dot yellow"></span>
+                <span class="dot green"></span>
+            </div>
+            <div class="terminal-title">
+                <span class="course-icon">📚</span> COURSE_CATEGORY::[{{ category.name|upper }}]
+            </div>
+            <div class="terminal-command">$> ls -la /courses/{{ category.slug }}/</div>
+        </div>
+
+        <div class="terminal-body">
+            <!-- CATEGORY HERO SECTION -->
+            <div class="category-hero">
+                <div class="hero-image">
+                    <div class="image-frame course-frame">
+                        <img src="{{ category.image.url }}" alt="{{ category.name }}" class="category-img">
+                        <div class="image-glow course-glow"></div>
+                    </div>
+                    <div class="image-badge course-badge">
+                        <span class="badge-icon">🎓</span>
+                        <span class="badge-text">COURSE_CATEGORY</span>
+                    </div>
+                </div>
+
+                <div class="hero-info">
+                    <div class="info-terminal">
+                        <div class="info-line">
+                            <span class="prompt">$> CATEGORY.NAME</span>
+                            <span class="value neon-gold">{{ category.name }}</span>
+                        </div>
+                        <div class="info-line">
+                            <span class="prompt">$> CATEGORY.DESC</span>
+                            <span class="value desc-text">{{ category.description }}</span>
+                        </div>
+                        <div class="info-line">
+                            <span class="prompt">$> COURSES.COUNT</span>
+                            <span class="value neon-cyan">
+                                {{ category.courses.all|length }}
+                                {% if category.courses.all|length == 1 %}COURSE{% else %}COURSES{% endif %}
+                            </span>
+                        </div>
+                        <div class="info-line">
+                            <span class="prompt">$> CATEGORY.SLUG</span>
+                            <span class="value slug-text">{{ category.slug }}</span>
+                        </div>
+                        <div class="info-line">
+                            <span class="prompt">$> CATEGORY.VIEWS</span>
+                            <span class="value slug-text">{{ category.views }}</span>
+                        </div>
+                        <div class="info-line">
+                            <span class="prompt">$> TOTAL.HOURS</span>
+                            <span class="value neon-green" id="totalHours">Calculating...</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- COURSES GRID -->
+            <div class="courses-section">
+                <div class="section-header">
+                    <span class="section-icon">🎯</span>
+                    <span class="section-title">AVAILABLE_COURSES</span>
+                    <span class="section-cmd">$> --list courses</span>
+                    <span class="section-count">[{{ category.courses.all|length }}]</span>
+                </div>
+
+                {% if category.courses.all %}
+                <div class="courses-grid">
+                    {% for subc in category.courses.all %}
+                    <a href="{% url 'Courseview' slug=subc.slug %}" class="course-card">
+                        <div class="card-terminal course-card-term">
+                            <div class="card-header-term course-header">
+                                <div class="course-badge-sm">
+                                    <span class="course-icon-sm">📖</span>
+                                </div>
+                                <span class="course-name">{{ subc.name }}</span>
+                                <div class="course-level" id="level-{{ forloop.counter }}">Loading...</div>
+                            </div>
+                            <div class="card-body-term">
+                                <div class="course-info">
+                                    <span class="info-label">TYPE:</span>
+                                    <span class="info-value course-type">Online Course</span>
+                                </div>
+                                <div class="course-info">
+                                    <span class="info-label">SLUG:</span>
+                                    <span class="info-value">{{ subc.slug|truncatechars:25 }}</span>
+                                </div>
+                                <div class="course-info">
+                                    <span class="info-label">DURATION:</span>
+                                    <span class="info-value duration-value" id="duration-{{ forloop.counter }}">-- hours</span>
+                                </div>
+                                <div class="course-info">
+                                    <span class="info-label">STATUS:</span>
+                                    <span class="info-value status-active">● ACTIVE</span>
+                                </div>
+                                {% if subc.price %}
+                                <div class="course-info price-info">
+                                    <span class="info-label">PRICE:</span>
+                                    <span class="info-value price-value neon-gold">{{ subc.price }} UZS</span>
+                                </div>
+                                {% endif %}
+                            </div>
+                            <div class="card-footer-term">
+                                <div class="action-buttons">
+                                    <span class="view-cmd">[ENROLL_NOW] ▶</span>
+                                    <span class="details-cmd">$> view details</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="card-glow"></div>
+                    </a>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <div class="empty-terminal-state course-empty">
+                    <div class="error-code">COURSE_404</div>
+                    <div class="error-icon">📭🎓</div>
+                    <div class="error-msg">Hali bu kategoriyada kurslar mavjud emas</div>
+                    <div class="error-solution">$> mkdir /courses/{{ category.slug }}/new_course</div>
+                    <div class="error-hint">[ADMIN: Add courses to this category to continue]</div>
+                </div>
+                {% endif %}
+            </div>
+
+            <!-- COURSE STATISTICS -->
+            <div class="course-stats">
+                <div class="stats-header">
+                    <span class="stats-icon">📊</span>
+                    <span class="stats-title">COURSE_ANALYTICS</span>
+                </div>
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-value" id="totalCourses">{{ category.courses.all|length }}</div>
+                        <div class="stat-label">Total Courses</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value" id="activeCourses">{{ category.courses.all|length }}</div>
+                        <div class="stat-label">Active Courses</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value" id="estimatedHours">0</div>
+                        <div class="stat-label">Est. Learning Hours</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value" id="studentsCount">0</div>
+                        <div class="stat-label">Total Students</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- QUICK NAVIGATION -->
+            <div class="nav-terminal">
+                <div class="nav-title">QUICK_ACCESS::COURSE_HUB</div>
+                <div class="nav-buttons">
+                    <a href="{% url 'home' %}" class="nav-cyber-btn">
+                        <span class="btn-icon">⌂</span>
+                        <span class="btn-text">RETURN_HOME</span>
+                    </a>
+
+                    <button class="nav-cyber-btn" onclick="copyCategoryLink()">
+                        <span class="btn-icon">🔗</span>
+                        <span class="btn-text">SHARE_CATEGORY</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- FOOTER -->
+        <div class="terminal-footer">
+            <span>© COURSE_CATALOG_v1.0</span>
+            <span>•</span>
+            <span>🎓 LEARNING_PLATFORM</span>
+            <span>•</span>
+            <span>📡 CATALOG_UPDATED: {{ category.updated_at|date:"Y-m-d"|default:"recently" }}</span>
+        </div>
+    </div>
+</div>
+
+<!-- MAXIMAL CYBER COURSE STYLE -->
+<style>
+    @import url('https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Orbitron:wght@400;700;900&display=swap');
+
+    * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+    }
+
+    body {
+        background: radial-gradient(ellipse at 50% 30%, #0a0a1a, #020208);
+        font-family: 'Share Tech Mono', monospace;
+        color: #c0e0ff;
+        min-height: 100vh;
+    }
+
+    .cyber-course-container {
+        max-width: 1400px;
+        margin: 2rem auto;
+        padding: 1rem;
+    }
+
+    /* SYSTEM BAR */
+    .sys-bar {
+        background: #05050f;
+        border: 1px solid #ffaa00;
+        border-radius: 8px 8px 0 0;
+        padding: 0.8rem 1.5rem;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 1rem;
+        font-family: 'Orbitron', monospace;
+        font-size: 0.8rem;
+        box-shadow: 0 0 10px rgba(255,170,0,0.3);
+    }
+    .sys-host { color: #ffcc44; text-shadow: 0 0 3px #ffaa00; }
+    .sys-time { color: #ffaa00; letter-spacing: 2px; }
+    .led-gold {
+        width: 10px;
+        height: 10px;
+        background: #ffaa00;
+        border-radius: 50%;
+        display: inline-block;
+        box-shadow: 0 0 5px #ffaa00;
+        animation: pulseGold 1.5s infinite;
+        margin-right: 6px;
+    }
+    @keyframes pulseGold {
+        0%,100% { opacity: 0.5; }
+        50% { opacity: 1; }
+    }
+
+    /* MAIN TERMINAL */
+    .course-terminal {
+        background: rgba(5, 5, 20, 0.85);
+        backdrop-filter: blur(12px);
+        border: 1px solid rgba(255,170,0,0.6);
+        border-radius: 0 0 16px 16px;
+        overflow: hidden;
+        box-shadow: 0 20px 40px rgba(0,0,0,0.5), 0 0 20px rgba(255,170,0,0.2);
+    }
+    .terminal-header {
+        background: #080814;
+        padding: 0.8rem 1.2rem;
+        border-bottom: 1px solid #ffaa00;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 10px;
+    }
+    .terminal-dots { display: flex; gap: 8px; }
+    .dot { width: 12px; height: 12px; border-radius: 50%; }
+    .red { background: #ff5f56; }
+    .yellow { background: #ffbd2e; }
+    .green { background: #27c93f; }
+    .terminal-title {
+        font-family: 'Orbitron', monospace;
+        font-size: 0.85rem;
+        letter-spacing: 1px;
+        color: #ffaa00;
+    }
+    .terminal-command {
+        font-size: 0.7rem;
+        background: #00000060;
+        padding: 0.2rem 0.7rem;
+        border-radius: 6px;
+        color: #ccaa88;
+    }
+    .terminal-body { padding: 2rem; }
+
+    /* CATEGORY HERO */
+    .category-hero {
+        display: grid;
+        grid-template-columns: auto 1fr;
+        gap: 2rem;
+        margin-bottom: 2.5rem;
+        padding-bottom: 1.5rem;
+        border-bottom: 1px solid #ffaa0040;
+    }
+    .hero-image {
+        text-align: center;
+    }
+    .image-frame {
+        position: relative;
+        width: 200px;
+        height: 200px;
+        border-radius: 16px;
+        border: 2px solid #ffaa00;
+        overflow: hidden;
+        box-shadow: 0 0 20px rgba(255,170,0,0.3);
+    }
+    .category-img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+    .image-glow {
+        position: absolute;
+        top: -50%;
+        left: -50%;
+        width: 200%;
+        height: 200%;
+        background: radial-gradient(circle, rgba(255,170,0,0.2), transparent);
+        pointer-events: none;
+    }
+    .image-badge {
+        margin-top: 12px;
+        background: #0a0a2a;
+        padding: 0.3rem 0.8rem;
+        border-radius: 20px;
+        font-size: 0.65rem;
+        border: 1px solid #ffaa00;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+    }
+    .hero-info {
+        flex: 1;
+        display: flex;
+        align-items: center;
+    }
+    .info-terminal {
+        width: 100%;
+    }
+    .info-line {
+        display: flex;
+        align-items: baseline;
+        gap: 20px;
+        padding: 10px;
+        margin: 8px 0;
+        background: #0a0a1a60;
+        border-left: 3px solid #ffaa00;
+        flex-wrap: wrap;
+    }
+    .prompt {
+        font-weight: bold;
+        color: #ffcc44;
+        min-width: 160px;
+        font-size: 0.75rem;
+        font-family: 'Orbitron', monospace;
+    }
+    .value {
+        font-size: 0.95rem;
+        word-break: break-word;
+        flex: 1;
+    }
+    .neon-gold { color: #ffaa00; text-shadow: 0 0 3px #ffaa00; }
+    .neon-cyan { color: #00f3ff; text-shadow: 0 0 3px cyan; }
+    .neon-green { color: #00ff88; text-shadow: 0 0 3px #00ff88; }
+    .desc-text { color: #ddccaa; line-height: 1.4; }
+    .slug-text {
+        font-family: monospace;
+        color: #ccaa88;
+        font-size: 0.8rem;
+    }
+
+    /* COURSES GRID */
+    .courses-section {
+        margin: 2rem 0;
+    }
+    .section-header {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        margin-bottom: 1.5rem;
+        border-bottom: 1px solid #ffaa00;
+        padding-bottom: 8px;
+        flex-wrap: wrap;
+    }
+    .section-icon { font-size: 1.2rem; }
+    .section-title {
+        font-family: 'Orbitron', monospace;
+        color: #ffaa00;
+        letter-spacing: 1px;
+        font-size: 1rem;
+    }
+    .section-cmd {
+        font-size: 0.65rem;
+        background: #00000080;
+        padding: 0.2rem 0.6rem;
+        border-radius: 4px;
+        color: #ccaa88;
+    }
+    .section-count {
+        font-size: 0.7rem;
+        background: #ffaa0020;
+        padding: 0.2rem 0.6rem;
+        border-radius: 20px;
+        color: #ffcc44;
+    }
+
+    .courses-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+        gap: 1.5rem;
+    }
+    .course-card {
+        position: relative;
+        text-decoration: none;
+        color: inherit;
+        transition: 0.3s;
+    }
+    .course-card-term {
+        background: #0a0a1a;
+        border: 1px solid #ffaa0040;
+        border-radius: 12px;
+        overflow: hidden;
+        transition: 0.2s;
+        height: 100%;
+    }
+    .course-card:hover .course-card-term {
+        border-color: #ffaa00;
+        transform: translateY(-5px);
+        box-shadow: 0 10px 20px rgba(255,170,0,0.2);
+    }
+    .card-header-term {
+        padding: 12px 16px;
+        border-bottom: 1px solid #ffaa0040;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        flex-wrap: wrap;
+    }
+    .course-header {
+        background: linear-gradient(135deg, #0a0a2a, #050510);
+    }
+    .course-badge-sm {
+        background: #ffaa0020;
+        padding: 0.3rem 0.5rem;
+        border-radius: 8px;
+        border: 1px solid #ffaa00;
+    }
+    .course-icon-sm { font-size: 1rem; }
+    .course-name {
+        font-family: 'Orbitron', monospace;
+        font-size: 0.95rem;
+        color: #ffcc44;
+        font-weight: bold;
+        flex: 1;
+    }
+    .course-level {
+        font-size: 0.6rem;
+        padding: 0.2rem 0.6rem;
+        border-radius: 20px;
+        background: #00ff8820;
+        color: #00ff88;
+    }
+    .card-body-term {
+        padding: 12px 16px;
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+    }
+    .course-info {
+        display: flex;
+        justify-content: space-between;
+        font-size: 0.7rem;
+        padding: 4px 0;
+        border-bottom: 1px dotted #ffaa0020;
+    }
+    .info-label {
+        color: #ccaa88;
+    }
+    .info-value {
+        color: #ddccaa;
+        font-family: monospace;
+    }
+    .course-type {
+        color: #ffaa00;
+    }
+    .status-active {
+        color: #00ff88;
+    }
+    .price-info {
+        background: #ffaa0010;
+        padding: 6px;
+        border-radius: 6px;
+        margin-top: 4px;
+    }
+    .price-value {
+        font-weight: bold;
+        font-size: 0.85rem;
+    }
+    .card-footer-term {
+        padding: 10px 16px;
+        background: #050510;
+        border-top: 1px solid #ffaa0040;
+    }
+    .action-buttons {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 8px;
+    }
+    .view-cmd {
+        font-size: 0.7rem;
+        color: #ffaa00;
+        font-family: 'Orbitron', monospace;
+    }
+    .details-cmd {
+        font-size: 0.6rem;
+        color: #88aaff;
+        font-family: monospace;
+    }
+    .course-card:hover .view-cmd {
+        text-shadow: 0 0 5px #ffaa00;
+    }
+
+    /* STATISTICS */
+    .course-stats {
+        margin: 2rem 0;
+        padding: 1rem;
+        background: #05050f40;
+        border-radius: 12px;
+        border: 1px solid #ffaa0020;
+    }
+    .stats-header {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin-bottom: 1rem;
+        padding-bottom: 6px;
+        border-bottom: 1px solid #ffaa0040;
+    }
+    .stats-icon { font-size: 1.2rem; }
+    .stats-title {
+        font-family: 'Orbitron', monospace;
+        color: #ffcc44;
+        font-size: 0.8rem;
+    }
+    .stats-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+        gap: 1rem;
+    }
+    .stat-card {
+        text-align: center;
+        padding: 1rem;
+        background: #0a0a1a;
+        border-radius: 8px;
+        border: 1px solid #ffaa0040;
+    }
+    .stat-value {
+        font-size: 2rem;
+        font-family: 'Orbitron', monospace;
+        color: #ffaa00;
+    }
+    .stat-label {
+        font-size: 0.65rem;
+        color: #ccaa88;
+        margin-top: 6px;
+    }
+
+    /* EMPTY STATE */
+    .empty-terminal-state {
+        text-align: center;
+        padding: 3rem;
+        background: #00000050;
+        border: 1px dashed #ff3366;
+        border-radius: 16px;
+    }
+    .error-code {
+        font-size: 2rem;
+        font-family: 'Orbitron', monospace;
+        color: #ff3366;
+    }
+    .error-icon { font-size: 3rem; margin: 1rem 0; }
+    .error-msg {
+        font-size: 1.2rem;
+        margin-bottom: 1rem;
+        color: #ffaa88;
+    }
+    .error-solution {
+        font-size: 0.8rem;
+        color: #00ff88;
+        background: #0a0a1a;
+        display: inline-block;
+        padding: 0.3rem 1rem;
+        border-radius: 20px;
+        font-family: monospace;
+    }
+    .error-hint {
+        margin-top: 1rem;
+        font-size: 0.65rem;
+        color: #6688aa;
+    }
+
+    /* NAVIGATION */
+    .nav-terminal {
+        margin-top: 2rem;
+        padding: 1rem;
+        background: #05050f40;
+        border-radius: 12px;
+        border: 1px solid #ffaa0020;
+    }
+    .nav-title {
+        font-family: 'Orbitron', monospace;
+        font-size: 0.7rem;
+        color: #ffcc44;
+        margin-bottom: 12px;
+        letter-spacing: 2px;
+    }
+    .nav-buttons {
+        display: flex;
+        gap: 1rem;
+        flex-wrap: wrap;
+        justify-content: center;
+    }
+    .nav-cyber-btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 0.5rem 1.2rem;
+        background: #0a0a2a;
+        border: 1px solid #ffaa00;
+        border-radius: 40px;
+        color: #ffcc44;
+        text-decoration: none;
+        font-family: 'Orbitron', monospace;
+        font-size: 0.7rem;
+        cursor: pointer;
+        transition: 0.2s;
+    }
+    .nav-cyber-btn:hover {
+        background: #ffaa00;
+        color: black;
+        box-shadow: 0 0 12px #ffaa00;
+        transform: translateY(-2px);
+    }
+
+    .terminal-footer {
+        background: #030310;
+        padding: 0.8rem;
+        text-align: center;
+        font-size: 0.65rem;
+        border-top: 1px solid #ffaa0040;
+        display: flex;
+        justify-content: center;
+        gap: 1rem;
+        flex-wrap: wrap;
+    }
+
+    @media (max-width: 768px) {
+        .terminal-body { padding: 1rem; }
+        .category-hero { grid-template-columns: 1fr; text-align: center; }
+        .hero-image { margin: 0 auto; }
+        .image-frame { width: 150px; height: 150px; margin: 0 auto; }
+        .info-line { flex-direction: column; gap: 5px; align-items: flex-start; }
+        .prompt { min-width: auto; }
+        .courses-grid { grid-template-columns: 1fr; }
+        .stats-grid { grid-template-columns: 1fr; }
+        .nav-buttons { flex-direction: column; align-items: center; }
+        .action-buttons { flex-direction: column; align-items: flex-start; }
+    }
+</style>
+
+<script>
+    function updateSysTime() {
+        const now = new Date();
+        document.getElementById('sysTime').innerText = now.toLocaleTimeString('en-GB');
+    }
+    setInterval(updateSysTime, 1000);
+    updateSysTime();
+
+    // Course levels and durations
+    const levels = ['BEGINNER', 'INTERMEDIATE', 'ADVANCED', 'EXPERT'];
+    const durations = ['20-30', '30-45', '45-60', '60-80', '80-100'];
+
+    const courseCount = {{ category.courses.all|length }};
+    let totalEstimatedHours = 0;
+
+    document.querySelectorAll('.course-level').forEach((elem, index) => {
+        const level = levels[Math.floor(Math.random() * levels.length)];
+        elem.textContent = level;
+        if (level === 'BEGINNER') elem.style.background = '#00ff8820';
+        else if (level === 'INTERMEDIATE') elem.style.background = '#00f3ff20';
+        else if (level === 'ADVANCED') elem.style.background = '#ffaa0020';
+        else elem.style.background = '#ff336620';
+
+        // Random duration
+        const duration = durations[Math.floor(Math.random() * durations.length)];
+        const durationElem = document.getElementById(`duration-${index + 1}`);
+        if (durationElem) {
+            durationElem.textContent = `${duration} hours`;
+            const hours = parseInt(duration.split('-')[1]);
+            totalEstimatedHours += hours;
+        }
+    });
+
+    // Update total hours
+    const hoursElem = document.getElementById('estimatedHours');
+    if (hoursElem) {
+        hoursElem.textContent = totalEstimatedHours;
+    }
+
+    // Random student count
+    const studentsElem = document.getElementById('studentsCount');
+    if (studentsElem) {
+        const totalStudents = courseCount * Math.floor(Math.random() * 500 + 100);
+        studentsElem.textContent = totalStudents.toLocaleString();
+    }
+
+    // Update total hours in hero
+    const totalHoursElem = document.getElementById('totalHours');
+    if (totalHoursElem) {
+        totalHoursElem.textContent = totalEstimatedHours + '+ hours';
+    }
+
+    function copyCategoryLink() {
+        const link = window.location.href;
+        navigator.clipboard.writeText(link).then(() => {
+            const btn = event.target.closest('.nav-cyber-btn');
+            const originalHTML = btn.innerHTML;
+            btn.innerHTML = '<span class="btn-icon">✅</span><span class="btn-text">COPIED!</span>';
+            setTimeout(() => {
+                btn.innerHTML = originalHTML;
+            }, 2000);
+        });
+    }
+</script>
+{% endblock %}

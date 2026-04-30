@@ -1,0 +1,929 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}🎓 {{ course.name }} :: COURSE_TERMINAL {% endblock %}
+
+{% block content %}
+<div class="cyber-course-detail-container">
+    <!-- SYSTEM STATUS BAR -->
+    <div class="sys-bar">
+        <div class="sys-host">COURSE@DETAIL:~$</div>
+        <div class="sys-time" id="sysTime">--:--:--</div>
+        <div class="sys-status">
+            <span class="led-purple"></span> COURSE_MODE::DETAIL
+        </div>
+    </div>
+
+    <!-- MAIN COURSE DETAIL TERMINAL -->
+    <div class="course-detail-terminal">
+        <div class="terminal-header">
+            <div class="terminal-dots">
+                <span class="dot red"></span>
+                <span class="dot yellow"></span>
+                <span class="dot green"></span>
+            </div>
+            <div class="terminal-title">
+                <span class="course-detail-icon">🎓</span> COURSE_DETAIL::[{{ course.name|upper|truncatechars:30 }}]
+            </div>
+            <div class="terminal-command">$> cat /courses/{{ course.slug }}/README.md</div>
+        </div>
+
+        <div class="terminal-body">
+            <!-- COURSE HEADER SECTION -->
+            <div class="course-header-detail">
+                <div class="course-image-area">
+                    <div class="image-frame-detail">
+                        <img src="{{ course.image.url }}" alt="{{ course.name }}" class="course-detail-img">
+                        <div class="image-glow-detail"></div>
+                    </div>
+                    <div class="image-badge-detail">
+                        <span class="badge-icon">📖</span>
+                        <span class="badge-text">COURSE_MATERIAL</span>
+                    </div>
+                </div>
+
+                <div class="course-info-detail">
+                    <div class="info-terminal-detail">
+                        <div class="info-line-detail">
+                            <span class="prompt">$> COURSE.NAME</span>
+                            <span class="value neon-purple">{{ course.name }}</span>
+                        </div>
+                        <div class="info-line-detail">
+                            <span class="prompt">$> COURSE.TEACHER</span>
+                            <span class="value neon-purple">{{ course.teacher }}</span>
+                        </div>
+                        <div class="info-line-detail">
+                            <span class="prompt">$> COURSE.SLUG</span>
+                            <span class="value slug-text">{{ course.slug }}</span>
+                        </div>
+                        <div class="info-line-detail">
+                            <span class="prompt">$> COURSE.STATUS</span>
+                            <span class="value active-status">
+                                <span class="pulse-dot"></span>
+                                {% if course.published %}
+                                ACTIVE
+                                {% else %}
+                                INACTIVE
+                                {% endif %}
+                            </span>
+                        </div>
+                        {% if course.price %}
+                        <div class="info-line-detail price-line">
+                            <span class="prompt">$> COURSE.PRICE</span>
+                            <span class="value neon-gold price-value">{{ course.price }} UZS</span>
+                        </div>
+                        {% endif %}
+
+                        <div class="info-line-detail price-line">
+                            <span class="prompt">$> COURSE.CATEGORY</span>
+                            <span class="value neon-gold price-value">{{ course.category.name }}</span>
+                        </div>
+
+                        <div class="info-line-detail">
+                            <span class="prompt">$> COURSE.ID</span>
+                            <span class="value hash-value">#{{ course.id|stringformat:"08d" }}</span>
+                        </div>
+                        <div class="info-line-detail ">
+                            <span class="prompt">$> COURSE.VIEWS</span>
+                            <span class="value hash-value">{{ course.views}}</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- COURSE DESCRIPTION SECTION -->
+            <div class="description-section">
+                <div class="section-header-detail">
+                    <span class="section-icon">📝</span>
+                    <span class="section-title">COURSE.DESCRIPTION</span>
+                    <span class="section-cmd">$> --desc</span>
+                </div>
+                <div class="description-content">
+                    <div class="description-text">
+                        {{ course.description|linebreaks }}
+                    </div>
+                    <div class="description-meta">
+                        <span class="meta-item">📏 LENGTH: {{ course.description|length }} chars</span>
+                        <span class="meta-item">📅 LAST_UPDATED: {{ course.updated_at|date:"Y-m-d"|default:"recently" }}</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- COURSE DETAILS GRID -->
+            <div class="details-grid-section">
+                <div class="section-header-detail">
+                    <span class="section-icon">⚙️</span>
+                    <span class="section-title">COURSE.SPECIFICATIONS</span>
+                    <span class="section-cmd">$> --specs</span>
+                </div>
+                <div class="details-grid">
+                    <div class="detail-card">
+                        <div class="detail-icon">⏱️</div>
+                        <div class="detail-info">
+                            <div class="detail-label">DURATION</div>
+                            <div class="detail-value" id="courseDuration">Loading...</div>
+                        </div>
+                    </div>
+                    <div class="detail-card">
+                        <div class="detail-icon">📊</div>
+                        <div class="detail-info">
+                            <div class="detail-label">LEVEL</div>
+                            <div class="detail-value" id="courseLevel">Loading...</div>
+                        </div>
+                    </div>
+                    <div class="detail-card">
+                        <div class="detail-icon">👥</div>
+                        <div class="detail-info">
+                            <div class="detail-label">ENROLLED</div>
+                            <div class="detail-value" id="enrolledCount">Loading...</div>
+                        </div>
+                    </div>
+                    <div class="detail-card">
+                        <div class="detail-icon">⭐</div>
+                        <div class="detail-info">
+                            <div class="detail-label">RATING</div>
+                            <div class="detail-value" id="courseRating">Loading...</div>
+                        </div>
+                    </div>
+                    <div class="detail-card">
+                        <div class="detail-icon">📹</div>
+                        <div class="detail-info">
+                            <div class="detail-label">LESSONS</div>
+                            <div class="detail-value" id="lessonsCount">{{ course.lessons.count|default:"0" }}</div>
+                        </div>
+                    </div>
+                    <div class="detail-card">
+                        <div class="detail-icon">🎯</div>
+                        <div class="detail-info">
+                            <div class="detail-label">CERTIFICATE</div>
+                            <div class="detail-value">✓ INCLUDED</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- LEARNING OBJECTIVES -->
+            <div class="objectives-section">
+                <div class="section-header-detail">
+                    <span class="section-icon">🎯</span>
+                    <span class="section-title">LEARNING.OBJECTIVES</span>
+                    <span class="section-cmd">$> --goals</span>
+                </div>
+                <div class="objectives-grid" id="objectivesGrid">
+                    <!-- Dynamic objectives will be inserted here -->
+                </div>
+            </div>
+
+            <!-- LESSONS SECTION (FIXED) -->
+            <div class="lessons-section">
+                <div class="section-header-detail">
+                    <span class="section-icon">📚</span>
+                    <span class="section-title">COURSE.LESSONS</span>
+                    <span class="section-cmd">$> --lessons --format=grid</span>
+                    <span class="section-count">[{{ course.lessons.all|length }}]</span>
+                </div>
+
+                {% if course.lessons.all %}
+                <div class="lessons-grid">
+                    {% for lesson in course.lessons.all %}
+                    <div class="lesson-card">
+                        <div class="lesson-number">#{{ forloop.counter }}</div>
+                        <div class="lesson-content">
+                            <div class="lesson-header">
+                                <span class="lesson-icon">📹</span>
+                                <span class="lesson-name">{{ lesson.name }}</span>
+                                {% if lesson.teacher %}
+                                <span class="lesson-teacher">👨‍🏫 {{ lesson.teacher }}</span>
+                                {% endif %}
+                            </div>
+                            <div class="lesson-description">{{ lesson.description|truncatechars:100 }}</div>
+                            <div class="lesson-meta">
+                                <span class="lesson-date">📅 {{ lesson.created_at|date:"Y-m-d"|default:"Not set" }}</span>
+                                <span class="lesson-duration">⏱️ {{ lesson.duration|default:"45" }} min</span>
+                                <a href="{% url 'lessondetail' slug=lesson.slug %}">
+                                    <button class="lesson-play-btn" onclick="playLesson('{{ lesson.id }}')">▶ PLAY
+                                    </button>
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <div class="empty-lessons-state">
+                    <div class="error-icon">📭</div>
+                    <div class="error-msg">No lessons available for this course yet</div>
+                    <div class="error-solution">$> add_lesson --course={{ course.slug }}</div>
+                </div>
+                {% endif %}
+            </div>
+
+            <!-- WHAT YOU WILL LEARN -->
+            <div class="learn-section">
+                <div class="section-header-detail">
+                    <span class="section-icon">💡</span>
+                    <span class="section-title">WHAT.YOU.WILL.LEARN</span>
+                    <span class="section-cmd">$> --syllabus</span>
+                </div>
+                <div class="learn-grid" id="learnGrid">
+                    <!-- Dynamic learn items will be inserted here -->
+                </div>
+            </div>
+
+            <!-- ACTION BUTTONS -->
+            <div class="action-section">
+                <div class="action-buttons-detail">
+                    <button class="cyber-enroll-btn" onclick="enrollCourse()">
+                        <span class="btn-icon">🎓</span>
+                        <span class="btn-text">ENROLL_NOW.exe</span>
+                        <span class="btn-arrow">▶</span>
+                    </button>
+                    <button class="cyber-save-btn" onclick="saveCourse()">
+                        <span class="btn-icon">💾</span>
+                        <span class="btn-text">SAVE_TO_WISHLIST</span>
+                    </button>
+                    <button class="cyber-share-btn" onclick="shareCourse()">
+                        <span class="btn-icon">🔗</span>
+                        <span class="btn-text">SHARE_COURSE</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- QUICK NAVIGATION -->
+            <div class="nav-terminal-detail">
+                <div class="nav-title">QUICK_ACCESS::COURSE_HUB</div>
+                <div class="nav-buttons-detail">
+                    <a href="{% url 'home' %}" class="nav-cyber-btn-detail">
+                        <span class="btn-icon">⌂</span>
+                        <span class="btn-text">RETURN_HOME</span>
+                    </a>
+                    <a href="javascript:history.back()" class="nav-cyber-btn-detail">
+                        <span class="btn-icon">◀</span>
+                        <span class="btn-text">GO_BACK</span>
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <!-- FOOTER -->
+        <div class="terminal-footer-detail">
+            <span>© COURSE_DETAIL_VIEWER_v1.0</span>
+            <span>•</span>
+            <span>🎓 POWERED_BY_UZUM_MARKET</span>
+            <span>•</span>
+            <span>🔒 SECURE_ENROLLMENT</span>
+        </div>
+    </div>
+</div>
+
+<!-- MAXIMAL CYBER COURSE DETAIL STYLE -->
+<style>
+    @import url('https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Orbitron:wght@400;700;900&display=swap');
+
+    * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+    }
+
+    body {
+        background: radial-gradient(ellipse at 50% 30%, #0a0a1a, #020208);
+        font-family: 'Share Tech Mono', monospace;
+        color: #c0e0ff;
+        min-height: 100vh;
+    }
+
+    .cyber-course-detail-container {
+        max-width: 1200px;
+        margin: 2rem auto;
+        padding: 1rem;
+    }
+
+    /* SYSTEM BAR */
+    .sys-bar {
+        background: #05050f;
+        border: 1px solid #aa66ff;
+        border-radius: 8px 8px 0 0;
+        padding: 0.8rem 1.5rem;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 1rem;
+        font-family: 'Orbitron', monospace;
+        font-size: 0.8rem;
+        box-shadow: 0 0 10px rgba(170,102,255,0.3);
+    }
+    .sys-host { color: #cc88ff; text-shadow: 0 0 3px #aa66ff; }
+    .sys-time { color: #aa66ff; letter-spacing: 2px; }
+    .led-purple {
+        width: 10px;
+        height: 10px;
+        background: #aa66ff;
+        border-radius: 50%;
+        display: inline-block;
+        box-shadow: 0 0 5px #aa66ff;
+        animation: pulsePurple 1.5s infinite;
+        margin-right: 6px;
+    }
+    @keyframes pulsePurple {
+        0%,100% { opacity: 0.5; }
+        50% { opacity: 1; }
+    }
+
+    /* MAIN TERMINAL */
+    .course-detail-terminal {
+        background: rgba(5, 5, 20, 0.85);
+        backdrop-filter: blur(12px);
+        border: 1px solid rgba(170,102,255,0.6);
+        border-radius: 0 0 16px 16px;
+        overflow: hidden;
+        box-shadow: 0 20px 40px rgba(0,0,0,0.5), 0 0 20px rgba(170,102,255,0.2);
+    }
+    .terminal-header {
+        background: #080814;
+        padding: 0.8rem 1.2rem;
+        border-bottom: 1px solid #aa66ff;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 10px;
+    }
+    .terminal-dots { display: flex; gap: 8px; }
+    .dot { width: 12px; height: 12px; border-radius: 50%; }
+    .red { background: #ff5f56; }
+    .yellow { background: #ffbd2e; }
+    .green { background: #27c93f; }
+    .terminal-title {
+        font-family: 'Orbitron', monospace;
+        font-size: 0.85rem;
+        letter-spacing: 1px;
+        color: #aa66ff;
+    }
+    .terminal-command {
+        font-size: 0.7rem;
+        background: #00000060;
+        padding: 0.2rem 0.7rem;
+        border-radius: 6px;
+        color: #cc88ff;
+    }
+    .terminal-body { padding: 2rem; }
+
+    /* COURSE HEADER */
+    .course-header-detail {
+        display: grid;
+        grid-template-columns: auto 1fr;
+        gap: 2rem;
+        margin-bottom: 2.5rem;
+        padding-bottom: 1.5rem;
+        border-bottom: 1px solid #aa66ff40;
+    }
+    .course-image-area {
+        text-align: center;
+    }
+    .image-frame-detail {
+        position: relative;
+        width: 250px;
+        height: 250px;
+        border-radius: 16px;
+        border: 3px solid #aa66ff;
+        overflow: hidden;
+        box-shadow: 0 0 30px rgba(170,102,255,0.3);
+    }
+    .course-detail-img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+    .image-glow-detail {
+        position: absolute;
+        top: -50%;
+        left: -50%;
+        width: 200%;
+        height: 200%;
+        background: radial-gradient(circle, rgba(170,102,255,0.2), transparent);
+        pointer-events: none;
+    }
+    .image-badge-detail {
+        margin-top: 12px;
+        background: #0a0a2a;
+        padding: 0.3rem 0.8rem;
+        border-radius: 20px;
+        font-size: 0.65rem;
+        border: 1px solid #aa66ff;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+    }
+    .course-info-detail {
+        flex: 1;
+        display: flex;
+        align-items: center;
+    }
+    .info-terminal-detail {
+        width: 100%;
+    }
+    .info-line-detail {
+        display: flex;
+        align-items: baseline;
+        gap: 20px;
+        padding: 10px;
+        margin: 8px 0;
+        background: #0a0a1a60;
+        border-left: 3px solid #aa66ff;
+        flex-wrap: wrap;
+    }
+    .prompt {
+        font-weight: bold;
+        color: #cc88ff;
+        min-width: 160px;
+        font-size: 0.75rem;
+        font-family: 'Orbitron', monospace;
+    }
+    .value {
+        font-size: 0.95rem;
+        word-break: break-word;
+        flex: 1;
+    }
+    .neon-purple { color: #aa66ff; text-shadow: 0 0 3px #aa66ff; }
+    .neon-gold { color: #ffaa00; text-shadow: 0 0 3px #ffaa00; }
+    .slug-text {
+        font-family: monospace;
+        color: #cc88ff;
+        font-size: 0.8rem;
+    }
+    .active-status {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+    .pulse-dot {
+        width: 8px;
+        height: 8px;
+        background: #00ff88;
+        border-radius: 50%;
+        display: inline-block;
+        animation: pulse 1s infinite;
+    }
+    @keyframes pulse {
+        0%,100% { opacity: 0.5; }
+        50% { opacity: 1; }
+    }
+    .price-line {
+        background: #ffaa0010;
+        border-left-color: #ffaa00;
+    }
+    .price-value {
+        font-size: 1.1rem;
+        font-weight: bold;
+    }
+    .hash-value {
+        font-family: monospace;
+        color: #88aaff;
+    }
+
+    /* DESCRIPTION SECTION */
+    .description-section {
+        margin-bottom: 2rem;
+        padding: 1rem;
+        background: #05050f40;
+        border-radius: 12px;
+        border: 1px solid #aa66ff20;
+    }
+    .section-header-detail {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        margin-bottom: 1rem;
+        border-bottom: 1px solid #aa66ff;
+        padding-bottom: 8px;
+        flex-wrap: wrap;
+    }
+    .section-icon { font-size: 1.2rem; }
+    .section-title {
+        font-family: 'Orbitron', monospace;
+        color: #aa66ff;
+        letter-spacing: 1px;
+        font-size: 0.9rem;
+    }
+    .section-cmd {
+        font-size: 0.65rem;
+        background: #00000080;
+        padding: 0.2rem 0.6rem;
+        border-radius: 4px;
+        color: #cc88ff;
+    }
+    .section-count {
+        font-size: 0.7rem;
+        background: #aa66ff20;
+        padding: 0.2rem 0.6rem;
+        border-radius: 20px;
+        color: #cc88ff;
+    }
+    .description-content {
+        padding: 0.5rem;
+    }
+    .description-text {
+        font-size: 0.9rem;
+        line-height: 1.6;
+        color: #ddccff;
+        margin-bottom: 1rem;
+    }
+    .description-meta {
+        display: flex;
+        gap: 1rem;
+        font-size: 0.65rem;
+        color: #88aaff;
+        padding-top: 0.8rem;
+        border-top: 1px dashed #aa66ff40;
+    }
+
+    /* DETAILS GRID */
+    .details-grid-section {
+        margin-bottom: 2rem;
+    }
+    .details-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+        gap: 1rem;
+        margin-top: 1rem;
+    }
+    .detail-card {
+        background: #0a0a1a;
+        border: 1px solid #aa66ff40;
+        border-radius: 12px;
+        padding: 1rem;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        transition: 0.2s;
+    }
+    .detail-card:hover {
+        border-color: #aa66ff;
+        transform: translateY(-2px);
+        box-shadow: 0 5px 15px rgba(170,102,255,0.2);
+    }
+    .detail-icon {
+        font-size: 1.8rem;
+    }
+    .detail-info {
+        flex: 1;
+    }
+    .detail-label {
+        font-size: 0.6rem;
+        color: #88aaff;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+    }
+    .detail-value {
+        font-size: 1.1rem;
+        font-weight: bold;
+        color: #cc88ff;
+        font-family: 'Orbitron', monospace;
+    }
+
+    /* OBJECTIVES AND LEARN GRIDS */
+    .objectives-section, .learn-section {
+        margin-bottom: 2rem;
+    }
+    .objectives-grid, .learn-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+        gap: 0.8rem;
+        margin-top: 1rem;
+    }
+    .objective-item, .learn-item {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 0.6rem;
+        background: #0a0a1a60;
+        border-left: 2px solid #aa66ff;
+        font-size: 0.8rem;
+    }
+    .objective-icon, .learn-icon {
+        font-size: 1rem;
+    }
+
+    /* LESSONS SECTION (NEW) */
+    .lessons-section {
+        margin-bottom: 2rem;
+        padding: 0.5rem;
+    }
+    .lessons-grid {
+        display: flex;
+        flex-direction: column;
+        gap: 1rem;
+        margin-top: 1rem;
+    }
+    .lesson-card {
+        display: flex;
+        gap: 1rem;
+        background: #0a0a1a80;
+        border: 1px solid #aa66ff40;
+        border-radius: 12px;
+        padding: 1rem;
+        transition: 0.2s;
+    }
+    .lesson-card:hover {
+        border-color: #aa66ff;
+        transform: translateX(5px);
+        box-shadow: 0 5px 15px rgba(170,102,255,0.15);
+        background: #0a0a2a;
+    }
+    .lesson-number {
+        font-family: 'Orbitron', monospace;
+        font-size: 1.2rem;
+        font-weight: bold;
+        color: #aa66ff;
+        background: #aa66ff20;
+        padding: 0.3rem 0.8rem;
+        border-radius: 8px;
+        height: fit-content;
+    }
+    .lesson-content {
+        flex: 1;
+    }
+    .lesson-header {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        flex-wrap: wrap;
+        margin-bottom: 8px;
+    }
+    .lesson-icon {
+        font-size: 1.2rem;
+    }
+    .lesson-name {
+        font-size: 1rem;
+        font-weight: bold;
+        color: #cc88ff;
+    }
+    .lesson-teacher {
+        font-size: 0.7rem;
+        color: #88aaff;
+        background: #0a0a1a;
+        padding: 0.2rem 0.6rem;
+        border-radius: 20px;
+    }
+    .lesson-description {
+        font-size: 0.8rem;
+        color: #c0d0ff;
+        margin-bottom: 8px;
+        line-height: 1.4;
+    }
+    .lesson-meta {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        flex-wrap: wrap;
+        font-size: 0.65rem;
+        color: #88aaff;
+    }
+    .lesson-date, .lesson-duration {
+        display: flex;
+        align-items: center;
+        gap: 4px;
+    }
+    .lesson-play-btn {
+        background: none;
+        border: 1px solid #aa66ff;
+        color: #aa66ff;
+        padding: 0.2rem 0.8rem;
+        border-radius: 20px;
+        font-family: 'Orbitron', monospace;
+        font-size: 0.65rem;
+        cursor: pointer;
+        transition: 0.2s;
+    }
+    .lesson-play-btn:hover {
+        background: #aa66ff;
+        color: black;
+        box-shadow: 0 0 8px #aa66ff;
+    }
+    .empty-lessons-state {
+        text-align: center;
+        padding: 2rem;
+        background: #0a0a1a40;
+        border: 1px dashed #ffaa00;
+        border-radius: 12px;
+    }
+
+    /* ACTION BUTTONS */
+    .action-section {
+        margin: 2rem 0;
+        padding: 1rem;
+        background: #05050f40;
+        border-radius: 12px;
+    }
+    .action-buttons-detail {
+        display: flex;
+        gap: 1rem;
+        justify-content: center;
+        flex-wrap: wrap;
+    }
+    .cyber-enroll-btn, .cyber-save-btn, .cyber-share-btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        padding: 0.8rem 1.8rem;
+        background: #0a0a2a;
+        border: 1px solid #aa66ff;
+        border-radius: 40px;
+        color: #aa66ff;
+        font-family: 'Orbitron', monospace;
+        font-size: 0.8rem;
+        font-weight: bold;
+        cursor: pointer;
+        transition: 0.2s;
+    }
+    .cyber-enroll-btn {
+        background: #aa66ff20;
+        border-color: #aa66ff;
+    }
+    .cyber-enroll-btn:hover {
+        background: #aa66ff;
+        color: black;
+        box-shadow: 0 0 20px #aa66ff;
+        transform: translateY(-2px);
+    }
+    .cyber-save-btn {
+        border-color: #ffaa00;
+        color: #ffaa00;
+    }
+    .cyber-save-btn:hover {
+        background: #ffaa00;
+        color: black;
+        box-shadow: 0 0 15px #ffaa00;
+    }
+    .cyber-share-btn {
+        border-color: #00ff88;
+        color: #00ff88;
+    }
+    .cyber-share-btn:hover {
+        background: #00ff88;
+        color: black;
+        box-shadow: 0 0 15px #00ff88;
+    }
+
+    /* NAVIGATION */
+    .nav-terminal-detail {
+        margin-top: 2rem;
+        padding: 1rem;
+        background: #05050f40;
+        border-radius: 12px;
+        border: 1px solid #aa66ff20;
+    }
+    .nav-title {
+        font-family: 'Orbitron', monospace;
+        font-size: 0.7rem;
+        color: #cc88ff;
+        margin-bottom: 12px;
+        letter-spacing: 2px;
+    }
+    .nav-buttons-detail {
+        display: flex;
+        gap: 1rem;
+        flex-wrap: wrap;
+        justify-content: center;
+    }
+    .nav-cyber-btn-detail {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 0.5rem 1.2rem;
+        background: #0a0a2a;
+        border: 1px solid #aa66ff;
+        border-radius: 40px;
+        color: #cc88ff;
+        text-decoration: none;
+        font-family: 'Orbitron', monospace;
+        font-size: 0.7rem;
+        cursor: pointer;
+        transition: 0.2s;
+    }
+    .nav-cyber-btn-detail:hover {
+        background: #aa66ff;
+        color: black;
+        box-shadow: 0 0 12px #aa66ff;
+        transform: translateY(-2px);
+    }
+
+    .terminal-footer-detail {
+        background: #030310;
+        padding: 0.8rem;
+        text-align: center;
+        font-size: 0.65rem;
+        border-top: 1px solid #aa66ff40;
+        display: flex;
+        justify-content: center;
+        gap: 1rem;
+        flex-wrap: wrap;
+    }
+
+    @media (max-width: 768px) {
+        .terminal-body { padding: 1rem; }
+        .course-header-detail { grid-template-columns: 1fr; text-align: center; }
+        .course-image-area { margin: 0 auto; }
+        .image-frame-detail { width: 180px; height: 180px; margin: 0 auto; }
+        .info-line-detail { flex-direction: column; gap: 5px; align-items: flex-start; }
+        .prompt { min-width: auto; }
+        .details-grid { grid-template-columns: 1fr; }
+        .lesson-card { flex-direction: column; }
+        .lesson-number { width: fit-content; }
+        .action-buttons-detail { flex-direction: column; align-items: stretch; }
+        .nav-buttons-detail { flex-direction: column; align-items: center; }
+    }
+</style>
+
+<script>
+    function updateSysTime() {
+        const now = new Date();
+        document.getElementById('sysTime').innerText = now.toLocaleTimeString('en-GB');
+    }
+    setInterval(updateSysTime, 1000);
+    updateSysTime();
+
+    // Random data for demonstration
+    const durations = ['20 hours', '35 hours', '45 hours', '60 hours', '80 hours'];
+    const levels = ['BEGINNER', 'INTERMEDIATE', 'ADVANCED', 'EXPERT'];
+    const ratings = ['4.5', '4.7', '4.8', '4.9', '5.0'];
+    const enrolled = ['1.2k', '2.5k', '3.8k', '5k', '7.5k'];
+
+    const durationElem = document.getElementById('courseDuration');
+    const levelElem = document.getElementById('courseLevel');
+    const ratingElem = document.getElementById('courseRating');
+    const enrolledElem = document.getElementById('enrolledCount');
+
+    if (durationElem) durationElem.textContent = durations[Math.floor(Math.random() * durations.length)];
+    if (levelElem) levelElem.textContent = levels[Math.floor(Math.random() * levels.length)];
+    if (ratingElem) ratingElem.textContent = ratings[Math.floor(Math.random() * ratings.length)];
+    if (enrolledElem) enrolledElem.textContent = enrolled[Math.floor(Math.random() * enrolled.length)];
+
+    // Set level color
+    if (levelElem) {
+        if (levelElem.textContent === 'BEGINNER') levelElem.style.color = '#00ff88';
+        else if (levelElem.textContent === 'INTERMEDIATE') levelElem.style.color = '#00f3ff';
+        else if (levelElem.textContent === 'ADVANCED') levelElem.style.color = '#ffaa00';
+        else levelElem.style.color = '#ff3366';
+    }
+
+    // Learning objectives
+    const objectives = [
+        '✓ Understand core concepts of {{ course.name }}',
+        '✓ Master practical implementation techniques',
+        '✓ Build real-world projects',
+        '✓ Optimize performance and best practices',
+        '✓ Debug and troubleshoot effectively'
+    ];
+
+    const objectivesGrid = document.getElementById('objectivesGrid');
+    if (objectivesGrid) {
+        objectives.forEach(obj => {
+            const div = document.createElement('div');
+            div.className = 'objective-item';
+            div.innerHTML = `<span class="objective-icon">🎯</span><span>${obj}</span>`;
+            objectivesGrid.appendChild(div);
+        });
+    }
+
+    // What you will learn
+    const learnItems = [
+        '📚 Fundamentals and advanced topics',
+        '💻 Hands-on coding exercises',
+        '🎯 Real-life case studies',
+        '📝 Quizzes and assignments',
+        '🏆 Final project with certificate'
+    ];
+
+    const learnGrid = document.getElementById('learnGrid');
+    if (learnGrid) {
+        learnItems.forEach(item => {
+            const div = document.createElement('div');
+            div.className = 'learn-item';
+            div.innerHTML = `<span class="learn-icon">✨</span><span>${item}</span>`;
+            learnGrid.appendChild(div);
+        });
+    }
+
+    function enrollCourse() {
+        alert('🎓 Enrollment feature coming soon!\n\nCourse: {{ course.name }}\nPrice: {% if course.price %}{{ course.price }} UZS{% else %}Free{% endif %}');
+    }
+
+    function saveCourse() {
+        alert('💾 Course saved to wishlist!\n\n"{{ course.name }}" has been added to your wishlist.');
+    }
+
+    function shareCourse() {
+        const url = window.location.href;
+        navigator.clipboard.writeText(url).then(() => {
+            alert('✅ Course link copied to clipboard!\n\nShare with your friends.');
+        });
+    }
+
+    function playLesson(lessonId) {
+        alert(`▶️ Playing lesson #${lessonId}\n\nThis will open the video player.`);
+    }
+</script>
+{% endblock %}

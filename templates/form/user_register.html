@@ -1,0 +1,153 @@
+{% extends 'base.html' %}
+
+{% block title %}Register Teacher - NameWebsite{% endblock %}
+
+{% block content %}
+<div class="container">
+    <h2>Teacher Ro'yxatdan o'tish</h2>
+    
+    <!-- Xabarlarni ko'rsatish -->
+    {% if messages %}
+        {% for message in messages %}
+            <div class="alert alert-{% if message.tags == 'error' %}danger{% else %}success{% endif %}">
+                {{ message }}
+            </div>
+        {% endfor %}
+    {% endif %}
+    
+    <form action="" method="post" enctype="multipart/form-data">  <!-- 🔥 enctype qo'shish SHART! -->
+        {% csrf_token %}
+        
+        <div class="form-group">
+            <label>Ism:</label>
+            <input type="text" name="name" class="form-control" required>
+        </div>
+        
+        <div class="form-group">
+            <label>Username:</label>
+            <input type="text" name="username" class="form-control" required>
+        </div>
+        
+        <div class="form-group">
+            <label>Email:</label>
+            <input type="email" name="email" class="form-control" required>
+        </div>
+        
+        <div class="form-group">
+            <label>Parol:</label>
+            <input type="password" name="password" class="form-control" required>
+        </div>
+        
+        <div class="form-group">
+            <label>Rasm (ixtiyoriy):</label>
+            <input type="file" name="image" class="form-control" accept="image/*">
+        </div>
+        
+        <div class="form-group">
+            <label>Tilni tanlang:</label>
+            <div class="radio-group">
+                {% for til in tillar %}
+                <label class="radio-label">
+                    <input type="radio" name="language" value="{{ til.id }}" required>
+                    {{ til.name }}
+                </label><br>
+                {% empty %}
+                <p class="text-muted">Hozircha tillar mavjud emas</p>
+                {% endfor %}
+            </div>
+        </div>
+        
+        <!-- Skillarni qo'shish (agar kerak bo'lsa) -->
+        <div class="form-group">
+            <label>Skillarni tanlang (ko'p tanlash mumkin):</label>
+            <div class="checkbox-group">
+                {% for skill in skills %}
+                <label class="checkbox-label">
+                    <input type="checkbox" name="skills" value="{{ skill.id }}">
+                    {{ skill.name }}
+                </label><br>
+                {% empty %}
+                <p class="text-muted">Hozircha skillar mavjud emas</p>
+                {% endfor %}
+            </div>
+        </div>
+        
+        <button type="submit" class="btn btn-primary">Ro'yxatdan o'tish</button>
+    </form>
+</div>
+
+<style>
+    .container {
+        max-width: 500px;
+        margin: 50px auto;
+        padding: 20px;
+        background: white;
+        border-radius: 10px;
+        box-shadow: 0 0 10px rgba(0,0,0,0.1);
+    }
+    h2 {
+        text-align: center;
+        margin-bottom: 30px;
+        color: #333;
+    }
+    .form-group {
+        margin-bottom: 20px;
+    }
+    label {
+        display: block;
+        margin-bottom: 5px;
+        font-weight: 500;
+        color: #555;
+    }
+    .form-control {
+        width: 100%;
+        padding: 10px;
+        border: 1px solid #ddd;
+        border-radius: 5px;
+        box-sizing: border-box;
+    }
+    .radio-group, .checkbox-group {
+        padding: 10px;
+        border: 1px solid #eee;
+        border-radius: 5px;
+        background: #f9f9f9;
+    }
+    .radio-label, .checkbox-label {
+        display: inline-block;
+        margin-right: 15px;
+        cursor: pointer;
+    }
+    .btn {
+        width: 100%;
+        padding: 12px;
+        background: #4CAF50;
+        color: white;
+        border: none;
+        border-radius: 5px;
+        cursor: pointer;
+        font-size: 16px;
+    }
+    .btn:hover {
+        background: #45a049;
+    }
+    .alert {
+        padding: 10px;
+        border-radius: 5px;
+        margin-bottom: 20px;
+    }
+    .alert-success {
+        background: #d4edda;
+        color: #155724;
+        border: 1px solid #c3e6cb;
+    }
+    .alert-danger {
+        background: #f8d7da;
+        color: #721c24;
+        border: 1px solid #f5c6cb;
+    }
+    .text-muted {
+        color: #666;
+        font-style: italic;
+    }
+</style>
+{% endblock %}

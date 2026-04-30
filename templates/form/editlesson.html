@@ -1,0 +1,32 @@
+{% extends 'base.html' %}
+{% block title %}{% endblock %}
+{% block content %}
+<form method="post" >
+    {% csrf_token %}
+    <img src="{{ lesson.image1.url }}" style="width:300px; height:250px;" alt="">
+     <img src="{{ lesson.image2.url }}" style="width:300px; height:250px;" alt="">
+     <img src="{{ lesson.image3.url }}" style="width:300px; height:250px;" alt="">
+     <img src="{{ lesson.image4.url }}" style="width:300px; height:250px;" alt="">
+    <img src="{{ lesson.image5.url }}" style="width:300px; height:250px;" alt="">
+
+
+    <input type="text" name="name" value="{{ lesson.name }}">
+    <input type="text" name="description" value="{{ lesson.description }}" >
+    <input type="file" name="image1">
+    <input type="file" name="image2">
+    <input type="file" name="image3">
+    <input type="file" name="image4">
+    <input type="file" name="image5">
+    <select name="course" id="">
+        {% for course in courses  %}
+        <option value="{{ course.id }}">{{ course.name }}</option>
+        {% empty %}
+        <h1>Hli sizda kurslar yoq </h1>
+        {% endfor %}
+    </select>
+    <input type="file" name="video">
+
+
+    <button type="submit">Yuborish</button>
+</form>
+{% endblock %}
